@@ -19,7 +19,7 @@ $properties = rows('SELECT p.property_id, p.property_name, p.property_type, p.ap
 $permitCount = (int) scalar('SELECT COUNT(*) FROM landlord_permits WHERE landlord_id = ?', [$landlordId]);
 $verifiedPermitCount = (int) scalar("SELECT COUNT(*) FROM landlord_permits WHERE landlord_id = ? AND verification_status = 'verified'", [$landlordId]);
 
-$pageTitle = 'Landlord Dashboard';
+$pageTitle = 'Landlord dashboard';
 $pageDescription = 'Post boarding houses or apartments, upload photos, manage occupancy, and track rent.';
 $pageActions = static function (): void {
     ?>
@@ -33,7 +33,7 @@ require __DIR__ . '/../includes/portal_header.php';
 <?php if (!$verified || !$properties): ?>
 <section class="panel onboarding-panel">
     <div class="panel-head">
-        <h2><?= $properties ? 'Getting your listing live on Dayon' : 'Welcome! Start listing your boarding house or apartment' ?></h2>
+        <h2><?= e($properties ? 'Publish your listing on Dayon' : 'List your first property') ?></h2>
         <?= landlord_badge($profile['verification_status'] ?? 'pending') ?>
     </div>
     <p class="muted">You can post your property details and photos right away. <strong>Business permits are not required</strong> — you may optionally add local Antique permits anytime for verified trust badges.</p>

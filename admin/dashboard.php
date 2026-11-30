@@ -58,27 +58,27 @@ $pageActions = static function () use ($flaggedReports, $administrator): void {
 require __DIR__ . '/../includes/portal_header.php';
 ?>
 
-<details class="panel admin-guide-panel" open>
+<details class="panel admin-guide-panel">
     <summary class="admin-guide-summary">
-        <span><?= icon('info') ?> <strong>How Admin Works in Dayon</strong> <span class="badge">Quick Workflow Guide</span></span>
-        <span class="muted">Click to collapse</span>
+        <span>How admin reviews work</span>
+        <?= icon('chevron', 'guide-chevron') ?>
     </summary>
     <div class="admin-guide-grid">
         <article>
-            <h3>1. Verify Landlords (No Permits Required)</h3>
-            <p>When a landlord registers, they can immediately post properties &amp; photos. Review their account and click <strong>Approve</strong> — business permits are strictly optional in Antique.</p>
+            <h3>1. Verify landlords</h3>
+            <p>Landlords can post properties and photos after registering. Review the account and choose <strong>Approve</strong>. Business permits are optional.</p>
         </article>
         <article>
-            <h3>2. Approve &amp; Feature Listings</h3>
-            <p>Inspect boarding houses &amp; apartments before they appear publicly. Approve in one click (even verify the owner simultaneously!), request revisions with notes, or mark standout homes as <strong>Featured</strong>.</p>
+            <h3>2. Review listings</h3>
+            <p>Approve listings before they appear in the finder, verify owners while publishing, request edits, or mark a listing as <strong>Featured</strong>.</p>
         </article>
         <article>
-            <h3>3. Verify Optional Antique Permits</h3>
-            <p>If a landlord uploads Barangay Clearance, Mayor's/BPLO Permit, BFP Fire Safety (FSIC), or Sanitary Permit, verify it to unlock public <strong>Permits on File</strong> trust badges for students.</p>
+            <h3>3. Verify optional permits</h3>
+            <p>Review local documents such as barangay clearances, mayor's permits, and fire safety certificates. Verified documents display a <strong>Permits on File</strong> badge.</p>
         </article>
         <article>
-            <h3>4. Manage Users, Areas &amp; Reports</h3>
-            <p>Suspend/activate accounts, reset passwords, add new Admin accounts, expand Antique barangays &amp; amenities, resolve student reports, and review the immutable Audit Log.</p>
+            <h3>4. Manage users, areas, and reports</h3>
+            <p>Manage accounts, amenities, and Antique barangays. Resolve student reports and review the audit log.</p>
         </article>
     </div>
 </details>

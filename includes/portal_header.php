@@ -16,33 +16,35 @@ if ($portalRole === 'admin') {
 $menus = [
     'student' => [
         ['student/dashboard.php', 'Overview', 'home'],
-        ['index.php#listings', 'Find Housing', 'search'],
-        ['student/bookmarks.php', 'Bookmarked Houses', 'bookmark'],
-        ['student/reservations.php', 'My Requests', 'calendar'],
-        ['student/dashboard.php#active-lease', 'Active Lease', 'file'],
-        ['student/billing.php', 'Rent & Receipts', 'wallet'],
+        ['onboarding.php?role=student', 'Getting started', 'info'],
+        ['index.php#listings', 'Find housing', 'search'],
+        ['student/bookmarks.php', 'Saved housing', 'bookmark'],
+        ['student/reservations.php', 'My requests', 'calendar'],
+        ['student/dashboard.php#active-lease', 'Active lease', 'file'],
+        ['student/billing.php', 'Rent & receipts', 'wallet'],
         ['student/maintenance.php', 'Maintenance', 'tool'],
-        ['student/profile.php', 'My Profile', 'user'],
+        ['student/profile.php', 'My profile', 'user'],
     ],
     'landlord' => [
         ['landlord/dashboard.php', 'Dashboard', 'grid'],
-        ['landlord/properties.php', 'Properties & Photos', 'building'],
-        ['landlord/rooms.php', 'Rooms & Occupancy', 'bed'],
-        ['landlord/reservations.php', 'Visit & Bed Requests', 'calendar'],
-        ['landlord/leases.php', 'Tenant Leases', 'users'],
-        ['landlord/billing.php', 'Billing & Utilities', 'wallet'],
-        ['landlord/maintenance.php', 'Maintenance & Notices', 'tool'],
-        ['landlord/verification.php', 'Permits & Trust', 'shield'],
+        ['onboarding.php?role=landlord', 'Getting started', 'info'],
+        ['landlord/properties.php', 'Properties & photos', 'building'],
+        ['landlord/rooms.php', 'Rooms & occupancy', 'bed'],
+        ['landlord/reservations.php', 'Visit & bed requests', 'calendar'],
+        ['landlord/leases.php', 'Tenant leases', 'users'],
+        ['landlord/billing.php', 'Billing & utilities', 'wallet'],
+        ['landlord/maintenance.php', 'Maintenance & notices', 'tool'],
+        ['landlord/verification.php', 'Permits & trust', 'shield'],
     ],
     'admin' => [
-        ['admin/dashboard.php', 'Platform Overview', 'grid'],
-        ['admin/verifications.php', 'Landlords & Permits', 'shield'],
-        ['admin/properties.php', 'Property Approvals', 'building'],
-        ['admin/users.php', 'User Accounts', 'users'],
-        ['admin/catalogs.php', 'Amenities & Areas', 'layers'],
-        ['admin/reports.php', 'Flagged Reports', 'report'],
-        ['admin/operations.php', 'Housing Operations', 'bed'],
-        ['admin/audit_logs.php', 'Audit Logs', 'file'],
+        ['admin/dashboard.php', 'Platform overview', 'grid'],
+        ['admin/verifications.php', 'Landlords & permits', 'shield'],
+        ['admin/properties.php', 'Property approvals', 'building'],
+        ['admin/users.php', 'User accounts', 'users'],
+        ['admin/catalogs.php', 'Amenities & areas', 'layers'],
+        ['admin/reports.php', 'Flagged reports', 'report'],
+        ['admin/operations.php', 'Housing operations', 'bed'],
+        ['admin/audit_logs.php', 'Audit logs', 'file'],
     ],
 ];
 $portalRoute = $portalRole . '/' . basename($_SERVER['SCRIPT_NAME']);
@@ -72,7 +74,7 @@ require __DIR__ . '/document_head.php';
                 </nav>
                 <div class="portal-sidebar-bottom">
                     <?php if ($portalRole !== 'student'): ?>
-                        <a class="portal-public-link" href="<?= e(url()) ?>"><?= icon('arrow-left') ?> Public finder</a>
+                        <a class="portal-public-link" href="<?= e(url('index.php')) ?>"><?= icon('arrow-left') ?> Public finder</a>
                     <?php endif; ?>
                     <div class="portal-identity">
                         <span class="avatar" aria-hidden="true"><?= e(user_initials($user)) ?></span>
@@ -80,7 +82,7 @@ require __DIR__ . '/document_head.php';
                     </div>
                     <form method="post" action="<?= e(url('actions/auth_logout.php')) ?>" class="portal-logout">
                         <?= csrf_field() ?>
-                        <button type="submit"><?= icon('logout') ?> Sign Out</button>
+                        <button type="submit"><?= icon('logout') ?> Sign out</button>
                     </form>
                 </div>
             </div>

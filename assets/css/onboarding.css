@@ -1,0 +1,226 @@
+.onboarding-main {
+    padding-block: clamp(24px, 4vw, 56px) 56px;
+}
+
+.onboarding-intro h1 {
+    color: var(--teal);
+    font-size: clamp(32px, 4vw, 48px);
+    letter-spacing: -.02em;
+    text-wrap: wrap;
+}
+
+.onboarding-intro p {
+    max-width: 58ch;
+    margin-top: 12px;
+    color: var(--secondary);
+    font-size: 1rem;
+}
+
+.onboarding-tracks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-block: 24px;
+}
+
+.onboarding-tracks .button[aria-current="page"] {
+    background: var(--teal-quiet);
+    border-color: var(--teal-accent);
+}
+
+.onboarding-layout {
+    display: grid;
+    grid-template-columns: minmax(200px, 224px) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(16px, 3vw, 32px);
+}
+
+.onboarding-outline {
+    padding: 16px;
+    border: 1px solid var(--soft-line);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.onboarding-outline h2 {
+    margin-bottom: 12px;
+    font-size: .9375rem;
+}
+
+.onboarding-outline ol {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.onboarding-outline a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: var(--control-height);
+    height: 100%;
+    padding: 4px 8px;
+    border-inline-start: 2px solid transparent;
+    border-radius: var(--control-radius);
+    color: var(--secondary);
+    font-size: .875rem;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    transition: background-color var(--feedback), color var(--feedback);
+}
+
+.onboarding-outline a:hover {
+    background-color: var(--surface-subtle);
+    color: var(--teal);
+}
+
+.onboarding-outline a[aria-current="step"] {
+    border-inline-start-color: var(--teal-accent);
+    background-color: var(--teal-quiet);
+    color: var(--teal);
+    font-weight: 600;
+}
+
+.onboarding-step-number {
+    display: inline-grid;
+    flex: 0 0 24px;
+    place-items: center;
+    height: 24px;
+    border-radius: 6px;
+    background: var(--surface-subtle);
+    font-variant-numeric: tabular-nums;
+}
+
+.onboarding-outline a[aria-current="step"] .onboarding-step-number {
+    background: var(--teal);
+    color: var(--surface);
+}
+
+.onboarding-step {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    grid-template-areas: "copy gallery" "controls controls";
+    align-items: center;
+    gap: clamp(16px, 3vw, 32px);
+    padding: clamp(16px, 3vw, 32px);
+    border: 1px solid var(--soft-line);
+    border-radius: var(--panel-radius);
+    background: var(--surface);
+}
+
+.onboarding-copy {
+    grid-area: copy;
+}
+
+.onboarding-position {
+    margin-bottom: 8px;
+    color: var(--muted);
+    font-size: .8125rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.onboarding-step h2 {
+    color: var(--teal);
+    font-size: clamp(24px, 3vw, 36px);
+    text-wrap: wrap;
+}
+
+.onboarding-summary {
+    margin-top: 12px;
+    color: var(--secondary);
+}
+
+.onboarding-tasks {
+    display: grid;
+    gap: 8px;
+    margin: 16px 0 0;
+    padding-inline-start: 20px;
+}
+
+.onboarding-tasks li::marker {
+    color: var(--teal-accent);
+}
+
+.onboarding-shortcut {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: var(--control-height);
+    margin-top: 8px;
+    color: var(--teal-accent);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.onboarding-shortcut:hover {
+    color: var(--teal);
+}
+
+.onboarding-gallery {
+    grid-area: gallery;
+    display: grid;
+    gap: 8px;
+}
+
+.onboarding-photo {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 1;
+    object-fit: cover;
+    border-radius: var(--radius);
+    background: var(--surface-subtle);
+}
+
+.onboarding-photo:first-child {
+    aspect-ratio: 16 / 9;
+}
+
+.onboarding-controls {
+    grid-area: controls;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 16px;
+    border-top: 1px solid var(--soft-line);
+}
+
+.onboarding-next {
+    margin-inline-start: auto;
+}
+
+@media (max-width: 900px) {
+    .onboarding-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .onboarding-outline ol {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 620px) {
+    .onboarding-tracks {
+        margin-block: 16px;
+    }
+
+    .onboarding-outline ol {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .onboarding-step {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "copy" "controls" "gallery";
+    }
+
+    .onboarding-gallery {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .onboarding-photo,
+    .onboarding-photo:first-child {
+        aspect-ratio: 4 / 3;
+    }
+}

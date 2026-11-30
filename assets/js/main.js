@@ -153,9 +153,6 @@ document.addEventListener('submit', async (event) => {
         const data = await response.json();
         if (!response.ok || !data.success) throw new Error(data.message);
         button.classList.toggle('is-saved', data.saved);
-        button.classList.remove('bookmark-pop');
-        void button.offsetWidth;
-        button.classList.add('bookmark-pop');
         button.setAttribute('aria-pressed', String(data.saved));
         const label = button.querySelector('[data-bookmark-label]');
         if (label) label.textContent = data.saved ? 'Bookmarked' : 'Bookmark This Property';

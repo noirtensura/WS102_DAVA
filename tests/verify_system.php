@@ -133,7 +133,20 @@ if ($code !== 404) {
 }
 pass('Security Negative Gates (RBAC Redirect, CSRF Block, Media Path Traversal Block)');
 
-// 6. Location-First & Nearest-Distance Haversine Gate
+// 6. Default Onboarding Gate
+[$code, , $landingBody] = http_call($base);
+if ($code !== 200 || !str_contains($landingBody, 'Get started with Dayon')
+    || !str_contains($landingBody, 'index.php#location-picker')
+    || substr_count($landingBody, 'class="onboarding-photo"') !== 2) {
+    fail('Default Onboarding Gate', 'The project root should show the walkthrough, two photos, and a shortcut to the finder');
+}
+[$code, , $rootSearch] = http_call($base . '?place=sac');
+if ($code !== 200 || !str_contains($rootSearch, 'min walk')) {
+    fail('Default Onboarding Gate', 'Existing location searches at the project root should open the finder');
+}
+pass('Default Onboarding and Root Search Routes');
+
+// 7. Location-First & Nearest-Distance Haversine Gate
 [, , $homeBody] = http_call($base . 'index.php');
 if (!str_contains($homeBody, 'Where do you plan to stay?') || str_contains($homeBody, 'class="listing-card')) {
     fail('Location-First Landing Gate', 'Home page should prompt for location before listing cards');

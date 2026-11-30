@@ -26,7 +26,7 @@ $savedPreview = rows(
 );
 $savedCount = student_bookmark_count($student);
 
-$pageTitle = 'Welcome, ' . $student['first_name'];
+$pageTitle = 'Student overview';
 $pageDescription = $lease ? '' : 'Find, bookmark, and compare boarding houses & apartments across ' . DAYON_PROVINCE . '.';
 $pageActions = static function () use ($student, $lease): void {
     ?>

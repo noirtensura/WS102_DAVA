@@ -1,6 +1,13 @@
 <?php
 declare(strict_types=1);
 require __DIR__ . '/includes/bootstrap.php';
+
+$isHomeRequest = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) === url();
+if ($isHomeRequest && array_diff_key($_GET, ['role' => true, 'step' => true]) === []) {
+    require __DIR__ . '/onboarding.php';
+    return;
+}
+
 require __DIR__ . '/includes/finder.php';
 
 $filters = finder_filters($_GET);
@@ -81,33 +88,27 @@ require __DIR__ . '/includes/header.php';
         <!-- STEP 1: LOCATION-FIRST SELECTOR -->
         <section class="location-hero<?= $locationChosen ? ' is-compact' : '' ?>" id="location-picker" aria-labelledby="finder-title">
             <?php if (!$locationChosen): ?>
-                <div class="hero-photo-stage">
                 <div class="finder-hero">
                     <div class="hero-copy">
-                        <p class="hero-location"><?= icon('pin') ?> Step 1 · Choose Your Location in <?= e(DAYON_PROVINCE) ?></p>
+                        <p class="hero-location"><?= icon('pin') ?> Student housing in <?= e(DAYON_PROVINCE) ?></p>
                         <h1 id="finder-title">Where do you plan to stay?</h1>
-                        <p class="hero-description">Select your school, town, barangay, or current location first—we'll instantly find the nearest boarding houses and apartments in that area.</p>
+                        <p class="hero-description">Find boarding houses and apartments near your campus, town, or current location.</p>
                         <div class="hero-stats" aria-label="Live housing statistics">
-                            <div><strong><?= (int) ($stats['verified_listings'] ?? 0) ?></strong><span>Verified Listings</span></div>
-                            <div><strong><?= (int) ($stats['open_beds'] ?? 0) ?></strong><span>Open Beds Now</span></div>
-                            <div><strong><?= (int) ($stats['active_towns'] ?? 0) ?></strong><span>Active Antique Towns</span></div>
+                            <div><strong><?= e((int) ($stats['verified_listings'] ?? 0)) ?></strong><span>Verified listings</span></div>
+                            <div><strong><?= e((int) ($stats['open_beds'] ?? 0)) ?></strong><span>Open beds</span></div>
+                            <div><strong><?= e((int) ($stats['active_towns'] ?? 0)) ?></strong><span>Towns with listings</span></div>
                         </div>
                     </div>
                     <div class="hero-picture">
                         <img src="<?= e(url('assets/images/san-jose-study.webp')) ?>" width="1200" height="800" alt="Sunlit student room with a single bed and a study desk by the window" fetchpriority="high">
-                        <div class="hero-badge-float">
-                            <?= icon('shield') ?>
-                            <div><strong>Nearest-first matching</strong><span>Real distances across Antique campuses &amp; towns</span></div>
-                        </div>
                     </div>
-                </div>
                 </div>
             <?php else: ?>
                 <div class="active-location-bar">
                     <div class="active-location-info">
                         <span class="active-location-icon"><?= icon('pin') ?></span>
                         <div>
-                            <small>Showing nearest housing for</small>
+                            <small><?= e($targetLocation ? 'Housing near' : 'Housing across') ?></small>
                             <h1 id="finder-title"><?= e($targetLocation ? $targetLocation['label'] : 'All of Antique') ?></h1>
                         </div>
                     </div>
@@ -123,7 +124,7 @@ require __DIR__ . '/includes/header.php';
                             </label>
                         <?php endif; ?>
                         <button type="button" class="button small secondary" data-toggle-location-panel aria-expanded="false" aria-controls="location-selector-card">
-                            <?= icon('map') ?> Change Location
+                            <?= icon('map') ?> Change location
                         </button>
                     </div>
                 </div>
@@ -132,31 +133,33 @@ require __DIR__ . '/includes/header.php';
             <div class="location-selector-card" id="location-selector-card"<?= $locationChosen ? ' hidden' : '' ?>>
                 <div class="location-card-head">
                     <div>
-                        <h2><?= icon('pin') ?> Select where you plan to stay</h2>
-                        <p class="muted">Pick a popular campus/hub below, choose any town &amp; barangay in Antique, or use GPS.</p>
+                        <h2>Choose a location</h2>
+                        <p class="muted">Pick a campus or select a municipality and barangay.</p>
                     </div>
-                    <button type="button" class="button small secondary gps-button" data-use-gps>
-                        <?= icon('pin') ?> Use My Current Location
+                    <button type="button" class="button small secondary" data-use-gps>
+                        <?= icon('pin') ?> Use my location
                     </button>
                 </div>
                 <p class="gps-status muted" data-gps-status role="status" hidden></p>
 
-                <div class="popular-places-grid" role="list" aria-label="Popular Antique campuses and hubs">
+                <ul class="popular-places-grid" role="list" aria-label="Popular Antique campuses and hubs">
                     <?php foreach (POPULAR_STAY_PLACES as $placeKey => $placeInfo):
                         $isPickedPlace = $filters['place'] === $placeKey;
                     ?>
-                        <a role="listitem" class="place-card<?= $isPickedPlace ? ' is-selected' : '' ?>" href="<?= e(url('index.php?place=' . $placeKey . '#listings')) ?>">
-                            <span class="place-tag"><?= e($placeInfo['tag']) ?></span>
-                            <strong><?= e($placeInfo['name']) ?></strong>
-                            <small><?= e($placeInfo['area']) ?></small>
-                        </a>
+                        <li>
+                            <a class="place-card" href="<?= e(url('index.php?place=' . $placeKey . '#listings')) ?>"<?= $isPickedPlace ? ' aria-current="location"' : '' ?>>
+                                <span class="place-tag"><?= e($placeInfo['tag']) ?></span>
+                                <strong><?= e($placeInfo['name']) ?></strong>
+                                <small><?= e($placeInfo['area']) ?></small>
+                            </a>
+                        </li>
                     <?php endforeach; ?>
-                </div>
+                </ul>
 
                 <form method="get" action="<?= e(url('index.php#listings')) ?>" class="location-custom-form" data-location-step-form>
                     <label>Municipality in Antique
                         <select name="municipality" data-step-municipality required>
-                            <option value="">Choose a town in Antique...</option>
+                            <option value="">Choose a municipality</option>
                             <?php foreach ($municipalities as $town): ?>
                                 <option value="<?= (int) $town['municipality_id'] ?>"<?= $filters['municipality'] === (int) $town['municipality_id'] ? ' selected' : '' ?>><?= e($town['municipality_name']) ?></option>
                             <?php endforeach; ?>
@@ -177,12 +180,11 @@ require __DIR__ . '/includes/header.php';
                             <?php endforeach; ?>
                         </select>
                     </label>
-                    <button type="submit" class="button location-submit">Find Nearest Housing <?= icon('arrow') ?></button>
+                    <button type="submit" class="button location-submit">Find nearby housing <?= icon('arrow') ?></button>
                 </form>
 
                 <div class="location-card-footer">
-                    <span class="muted">Want to explore everything without picking a spot first?</span>
-                    <a href="<?= e(url('index.php?browse=all#listings')) ?>">Browse all listings across Antique <?= icon('arrow') ?></a>
+                    <a href="<?= e(url('index.php?browse=all#listings')) ?>">Browse all listings in Antique <?= icon('arrow') ?></a>
                 </div>
             </div>
         </section>
@@ -190,10 +192,10 @@ require __DIR__ . '/includes/header.php';
         <?php if (!$locationChosen): ?>
             <!-- GUIDED AREA PREVIEW BEFORE LOCATION SELECTION -->
             <section class="area-preview-section" id="listings" aria-labelledby="areas-heading">
-                <div class="section-head" style="margin-bottom:14px;">
+                <div class="section-head">
                     <div>
-                        <h2 id="areas-heading">Active Housing Areas in Antique</h2>
-                        <p class="muted">Select an area below or choose your exact destination above to find the nearest boarding houses &amp; apartments.</p>
+                        <h2 id="areas-heading">Explore housing by municipality</h2>
+                        <p class="muted">See listings, open beds, and starting rents in each area.</p>
                     </div>
                 </div>
                 <div class="area-preview-grid">
@@ -240,7 +242,7 @@ require __DIR__ . '/includes/header.php';
 
                 <div class="finder-fields finder-fields-refine">
                     <label class="finder-search-field">Filter by keyword
-                        <input type="search" name="q" value="<?= e($filters['q']) ?>" placeholder="Property name, street, landmark, school..." maxlength="100">
+                        <input type="search" name="q" value="<?= e($filters['q']) ?>" placeholder="Name, street, landmark, or school" maxlength="100">
                     </label>
                     <label>Monthly budget
                         <select name="budget">
@@ -307,23 +309,23 @@ require __DIR__ . '/includes/header.php';
     <section class="how-it-works" id="how-it-works" aria-label="How Dayon works">
         <div class="container">
             <div class="section-intro">
-                <p class="eyebrow">Built for Antique students &amp; property owners</p>
                 <h2>How Dayon works</h2>
+                <a class="button secondary" href="<?= e(url('onboarding.php')) ?>">View the walkthrough <?= icon('arrow') ?></a>
             </div>
             <div class="how-grid">
                 <article class="how-card">
                     <span class="how-step"><?= icon('pin') ?></span>
-                    <h3>1. Choose Your Location First</h3>
+                    <h3>Find housing near a location</h3>
                     <p>Pick your campus, town, barangay, or GPS location in Antique and immediately see the nearest boarding houses and apartments ranked by distance.</p>
                 </article>
                 <article class="how-card">
                     <span class="how-step"><?= icon('bookmark') ?></span>
-                    <h3>2. Bookmark &amp; Compare</h3>
+                    <h3>Save and compare listings</h3>
                     <p>Save your favorite houses with personal notes, compare rates, utilities, and amenities side by side, and request a visit or bed hold online.</p>
                 </article>
                 <article class="how-card">
                     <span class="how-step"><?= icon('shield') ?></span>
-                    <h3>3. Transparent &amp; Admin-Reviewed</h3>
+                    <h3>Check listing and permit details</h3>
                     <p>Every listing is reviewed by Dayon administrators. Landlords can also display verified optional Antique permits like Barangay Clearance, BFP Fire Safety, or Sanitary Permits.</p>
                 </article>
             </div>
@@ -333,14 +335,13 @@ require __DIR__ . '/includes/header.php';
     <section class="container landlord-invite" id="for-landlords">
         <div class="landlord-invite-card">
             <div>
-                <p class="eyebrow">For Boarding House &amp; Apartment Owners</p>
                 <h2>Own a boarding house or apartment in <?= e(DAYON_PROVINCE) ?>?</h2>
                 <p>Create a free landlord account, upload multiple photos, share only the necessities you want to display, and optionally add local Antique permits—business permits are never required to list.</p>
             </div>
             <div class="actions">
                 <?php if (!$user): ?>
-                    <a class="button" href="<?= e(url('register.php?role=landlord')) ?>">Create Landlord Account <?= icon('arrow') ?></a>
-                    <a class="button secondary" href="<?= e(url('login.php')) ?>">Landlord Sign In</a>
+                    <a class="button" href="<?= e(url('register.php?role=landlord')) ?>">Create landlord account <?= icon('arrow') ?></a>
+                    <a class="button secondary" href="<?= e(url('login.php')) ?>">Landlord sign-in</a>
                 <?php elseif ($user['role_name'] === 'landlord'): ?>
                     <a class="button" href="<?= e(url('landlord/properties.php?new=1#property-form')) ?>">Post a Property <?= icon('arrow') ?></a>
                 <?php elseif ($user['role_name'] === 'admin'): ?>

@@ -15,4 +15,5 @@ $pageTitle ??= 'Boarding Houses & Apartments in Antique'; ?>
     <link rel="stylesheet" href="<?= e(url('assets/css/style.css')) ?>">
     <?php if (!empty($portalRole)): ?><link rel="stylesheet" href="<?= e(url('assets/css/dashboard.css')) ?>"><?php endif; ?>
     <?php if (!empty($authPage)): ?><link rel="stylesheet" href="<?= e(url('assets/css/account.css')) ?>"><?php endif; ?>
+    <?php if (!empty($onboardingPage)): ?><link rel="stylesheet" href="<?= e(url('assets/css/onboarding.css')) ?>"><?php endif; ?>
 </head>

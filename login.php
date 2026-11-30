@@ -20,7 +20,7 @@ require __DIR__ . '/includes/document_head.php';
         <?php require __DIR__ . '/includes/brand.php'; ?>
         <div class="account-story">
             <img class="account-photo" src="<?= e(url('assets/images/san-jose-study.webp')) ?>" width="1200" height="800" alt="A student bedroom with a desk beside a window" fetchpriority="high">
-            <h2><?= $adminMode ? 'Dayon Admin Control Center' : 'Welcome Back to Dayon' ?></h2>
+            <h2><?= e($adminMode ? 'Dayon Admin Control Center' : 'Student housing in Antique') ?></h2>
             <ul class="account-checks">
                 <?php foreach (($adminMode ? ['Approve boarding houses & apartments', 'Review optional Antique permits for badges', 'Manage users, catalogs, reports & audit logs'] : ['Bookmark & compare boarding houses & apartments', 'Flexible landlord listings with multi-photo upload', 'Optional Antique permits & live bed availability']) as $point): ?>
                     <li><?= icon('check') ?> <?= e($point) ?></li>
@@ -30,7 +30,7 @@ require __DIR__ . '/includes/document_head.php';
     </section>
     <div class="account-stage">
         <section class="account-card">
-            <h1><?= $adminMode ? 'Sign in to Admin Portal' : 'Sign in to your account' ?></h1>
+            <h1><?= e($adminMode ? 'Sign in to the admin portal' : 'Sign in to Dayon') ?></h1>
             <p class="account-intro"><?= $adminMode ? 'Manage landlords, listings, optional permits, and reports.' : 'Students, tenants, and landlords can sign in here.' ?></p>
             <?php require __DIR__ . '/includes/flash.php'; ?>
             <form method="post" action="<?= e(url('actions/auth_login.php')) ?>" class="account-form" data-login-form>
@@ -52,11 +52,11 @@ require __DIR__ . '/includes/document_head.php';
                         <p>Contact your Dayon administrator if you forgot your password or need account reactivation.</p>
                     </details>
                 </div>
-                <button class="button wide" type="submit">Log In</button>
+                <button class="button wide" type="submit">Log in</button>
             </form>
 
             <details class="demo-access-box">
-                <summary><?= icon('info') ?> Quick Demo Accounts (Local Testing)</summary>
+                <summary>Demo accounts for local testing</summary>
                 <p class="muted">Click any account to auto-fill (password: <code>DayonDemo2026!</code>):</p>
                 <div class="demo-account-buttons">
                     <?php if ($adminMode): ?>
@@ -74,7 +74,7 @@ require __DIR__ . '/includes/document_head.php';
                 <p class="account-switch">New to Dayon? <a href="<?= e(url($registerUrl)) ?>">Create an account</a></p>
             <?php endif; ?>
         </section>
-        <a class="account-alt-link" href="<?= e(url($adminMode ? 'login.php' : 'login.php?portal=admin')) ?>"><?= $adminMode ? 'Student & Landlord Sign-In' : 'Go to Admin Portal' ?> <?= icon('arrow') ?></a>
+        <a class="account-alt-link" href="<?= e(url($adminMode ? 'login.php' : 'login.php?portal=admin')) ?>"><?= e($adminMode ? 'Student and landlord sign-in' : 'Admin sign-in') ?> <?= icon('arrow') ?></a>
     </div>
 </main>
 <?php require __DIR__ . '/includes/footer.php'; ?>

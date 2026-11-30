@@ -9,11 +9,11 @@
 }
 
 .receipt-paper {
-    background: #fff;
-    color: #202320;
+    background: var(--surface);
+    color: var(--ink);
     padding: clamp(1.25rem, 5vw, 3rem);
-    border: 1px solid #dedfd9;
-    border-radius: 1rem;
+    border: 1px solid var(--soft-line);
+    border-radius: var(--panel-radius);
     overflow-wrap: anywhere;
 }
 
@@ -27,13 +27,13 @@
     align-items: start;
     flex-wrap: wrap;
     padding-bottom: 1.25rem;
-    border-bottom: 1px solid #dedfd9;
+    border-bottom: 1px solid var(--soft-line);
 }
 
 .receipt-brand {
-    font-weight: 800;
+    font-weight: 600;
     margin: 0 0 1rem;
-    color: #35634a;
+    color: var(--teal);
 }
 
 .receipt-header h1 {
@@ -65,8 +65,7 @@
 }
 
 .receipt-details {
-    border-top: 1px solid #dedfd9;
-    border-bottom: 1px solid #dedfd9;
+    border-block: 1px solid var(--soft-line);
     padding: 1rem 0;
 }
 
@@ -86,6 +85,7 @@
 
 .receipt-total strong:last-child {
     font-size: clamp(1.2rem, 4vw, 1.75rem);
+    font-variant-numeric: tabular-nums;
 }
 
 @media print {

@@ -20,14 +20,14 @@ require __DIR__ . '/includes/document_head.php';
     <section class="account-illustration">
         <?php require __DIR__ . '/includes/brand.php'; ?>
         <div class="account-story">
-            <h2><?= $role === 'landlord' ? 'List Your Boarding House or Apartment' : 'Find Student Housing Made Simple' ?></h2>
+            <h2><?= e($role === 'landlord' ? 'List your boarding house or apartment' : 'Find housing near your campus') ?></h2>
             <p><?= $role === 'landlord'
                 ? 'Post photos, choose which necessities and house info to show, and optionally add local Antique permits.'
                 : 'Bookmark boarding houses & apartments, compare options side by side, and track rent across ' . e(DAYON_PROVINCE) . '.' ?></p>
             <ol class="signup-steps">
-                <li aria-current="step"><span class="step-dot"><?= icon('check') ?></span><span>1. Create Free Account</span></li>
-                <li><span class="step-dot">2</span><span><?= $role === 'landlord' ? 'Post Property Details & Photos' : 'Browse & Bookmark Listings' ?></span></li>
-                <li><span class="step-dot">3</span><span><?= $role === 'landlord' ? 'Optional Antique Permits & Rooms' : 'Visit, Reserve & Track Rent' ?></span></li>
+                <li aria-current="step"><span class="step-dot" aria-hidden="true">1</span><span>Create a free account</span></li>
+                <li><span class="step-dot" aria-hidden="true">2</span><span><?= e($role === 'landlord' ? 'Post property details and photos' : 'Browse and save listings') ?></span></li>
+                <li><span class="step-dot" aria-hidden="true">3</span><span><?= e($role === 'landlord' ? 'Add rooms and optional Antique permits' : 'Visit, reserve, and track rent') ?></span></li>
             </ol>
             <div class="signup-location"><?= icon('shield') ?><span><?= $role === 'landlord' ? 'No business permit required to list<br>Optional Antique permits earn trust badges' : 'Admin-reviewed boarding houses &amp; apartments<br>' . e(DAYON_PROVINCE_LABEL) ?></span></div>
         </div>
@@ -37,7 +37,7 @@ require __DIR__ . '/includes/document_head.php';
             <h1>Create your Dayon account</h1>
             <?php require __DIR__ . '/includes/flash.php'; ?>
             <nav class="role-tabs" aria-label="Choose account type">
-                <?php foreach (['student' => ['Student / Tenant', 'Bookmark, compare & book rooms'], 'landlord' => ['Landlord / Owner', 'Post boarding houses & apartments']] as $value => [$label, $sub]): ?>
+                <?php foreach (['student' => ['Student or tenant', 'Save listings and request rooms'], 'landlord' => ['Landlord or owner', 'Post boarding houses and apartments']] as $value => [$label, $sub]): ?>
                     <a href="<?= e(url('register.php?' . http_build_query(['role' => $value, 'next' => $next]))) ?>"<?= $role === $value ? ' aria-current="page"' : '' ?>>
                         <strong><?= e($label) ?><?php if ($role === $value): ?><span class="role-check" aria-hidden="true"><?= icon('check') ?></span><?php endif; ?></strong>
                         <small><?= e($sub) ?></small>
@@ -76,9 +76,10 @@ require __DIR__ . '/includes/document_head.php';
                     <?php endforeach; ?>
                 </div>
                 <small class="muted" id="password-requirement">Use at least 8 characters. <?= $role === 'landlord' ? 'You can immediately add your boarding house or apartment after signing up.' : '' ?></small>
-                <button class="button wide" type="submit">Create <?= $role === 'landlord' ? 'Landlord' : 'Student' ?> Account</button>
+                <button class="button wide" type="submit">Create <?= e($role === 'landlord' ? 'landlord' : 'student') ?> account</button>
             </form>
-            <p class="account-switch">Already have an account? <a href="<?= e(url('login.php' . ($next ? '?next=' . rawurlencode($next) : ''))) ?>">Log In</a></p>
+            <p class="account-switch">Already have an account? <a href="<?= e(url('login.php' . ($next ? '?next=' . rawurlencode($next) : ''))) ?>">Log in</a></p>
+            <p class="account-switch"><a href="<?= e(url('onboarding.php?role=' . $role)) ?>">View the <?= e($role) ?> walkthrough</a></p>
         </section>
     </div>
 </main>

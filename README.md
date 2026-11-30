@@ -7,7 +7,7 @@ Dayon is a PHP and MariaDB web application for finding student **boarding houses
 1. Start Apache and MySQL in the XAMPP Control Panel.
 2. For a fresh installation, import [dayon_db.sql](database/dayon_db.sql), then [dayon_demo.sql](database/dayon_demo.sql), and [antique_upgrade.sql](database/antique_upgrade.sql) in phpMyAdmin.
 3. For an existing `dayon_db` installation, import [antique_upgrade.sql](database/antique_upgrade.sql) once to add boarding house/apartment types, flexible optional necessities, optional Antique permits, bookmark notes, and Antique-wide municipalities.
-4. Open [Dayon](http://localhost/WS102_DAVA/) in your browser.
+4. Open [Dayon](http://localhost/WS102_DAVA/) to start the student or landlord walkthrough. Choose **Find housing** to open the public finder.
 
 ## Demo Accounts (`DayonDemo2026!`)
 

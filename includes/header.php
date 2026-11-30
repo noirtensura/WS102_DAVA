@@ -10,15 +10,15 @@ require __DIR__ . '/document_head.php';
         <div class="nav-brand">
             <?php require __DIR__ . '/brand.php'; ?>
             <?php if (!empty($isPropertyPage)): ?>
-                <a class="nav-back" href="<?= e(url('index.php#listings')) ?>"><?= icon('arrow-left') ?> Back to Search</a>
+                <a class="nav-back" href="<?= e(url('index.php#listings')) ?>"><?= icon('arrow-left') ?> Back to search</a>
             <?php endif; ?>
         </div>
         <details class="site-menu navigation-disclosure" data-navigation="860" open>
             <summary><?= icon('menu') ?> <span>Menu</span> <?= icon('chevron', 'menu-chevron') ?></summary>
             <nav class="public-nav" aria-label="Main navigation">
-                <a href="<?= e(url('index.php#listings')) ?>">Find Housing</a>
-                <a href="<?= e(url('index.php#how-it-works')) ?>">How It Works</a>
-                <a href="<?= e(url(($user['role_name'] ?? '') === 'landlord' ? 'landlord/properties.php' : 'index.php#for-landlords')) ?>">For Landlords</a>
+                <a href="<?= e(url('index.php#listings')) ?>">Find housing</a>
+                <a href="<?= e(url('onboarding.php')) ?>"<?= !empty($onboardingPage) ? ' aria-current="page"' : '' ?>>Getting started</a>
+                <a href="<?= e(url(($user['role_name'] ?? '') === 'landlord' ? 'landlord/properties.php' : 'index.php#for-landlords')) ?>">For landlords</a>
                 <?php if (($user['role_name'] ?? '') === 'student'): ?>
                     <a class="nav-saved-link" href="<?= e(url('student/bookmarks.php')) ?>">
                         <?= icon('bookmark') ?> Saved <span class="nav-count" data-nav-bookmark-count<?= $savedTotal ? '' : ' hidden' ?>><?= $savedTotal ?></span>
@@ -32,8 +32,10 @@ require __DIR__ . '/document_head.php';
                     <?= e(ucfirst($user['role_name'])) ?> Portal <?= icon('arrow') ?>
                 </a>
             <?php else: ?>
-                <a class="button button-nav secondary" href="<?= e(url('login.php')) ?>">Log In</a>
-                <a class="button button-nav" href="<?= e(url('register.php')) ?>">Create Account</a>
+                <a class="nav-sign-in" href="<?= e(url('login.php')) ?>">Log in</a>
+                <a class="button button-nav" href="<?= e(url($publicRegistrationPath ?? 'register.php')) ?>">
+                    <span class="nav-register-label">Create account</span><span class="nav-register-short">Sign up</span>
+                </a>
             <?php endif; ?>
         </div>
     </div>
