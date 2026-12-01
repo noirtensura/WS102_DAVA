@@ -226,18 +226,102 @@ if (finderForm && finderResults && window.fetch && window.AbortController) {
     });
 }
 
-// 3. Interactive Nearby Accommodations Map Pin Selection (works across AJAX fragment reloads)
+// 3. Interactive Google Maps Nearby Accommodations Controller (works across AJAX fragment reloads)
+function buildGoogleMapsEmbedUrl(lat, lng, zoom = 16, layer = 'm') {
+    const safeLayer = layer === 'k' ? 'k' : 'm';
+    const params = new URLSearchParams({
+        q: `${lat},${lng}`,
+        hl: 'en',
+        z: String(zoom),
+        t: safeLayer,
+        output: 'embed',
+    });
+    return `https://maps.google.com/maps?${params.toString()}`;
+}
+
+function updateGoogleMapFrame(mapRoot, lat, lng, label, zoom = 16) {
+    const frame = mapRoot.querySelector('[data-google-map-frame]');
+    if (!frame || !lat || !lng) return;
+    const layer = mapRoot.dataset.mapLayerActive === 'k' ? 'k' : 'm';
+    frame.dataset.currentLat = lat;
+    frame.dataset.currentLng = lng;
+    frame.dataset.currentZoom = String(zoom);
+    frame.src = buildGoogleMapsEmbedUrl(lat, lng, zoom, layer);
+    frame.title = label ? `Google Maps location of ${label}` : 'Google Maps location';
+
+    const titleEl = mapRoot.querySelector('[data-map-active-title]');
+    if (titleEl && label) titleEl.textContent = label;
+    const coordsEl = mapRoot.querySelector('[data-map-active-coords]');
+    if (coordsEl) coordsEl.textContent = `${Number(lat).toFixed(5)}, ${Number(lng).toFixed(5)}`;
+}
+
 document.addEventListener('click', (event) => {
+    // Switch Map / Satellite layer
+    const layerBtn = event.target.closest('[data-map-layer]');
+    if (layerBtn) {
+        const mapRoot = layerBtn.closest('[data-nearby-map]');
+        if (!mapRoot) return;
+        const nextLayer = layerBtn.dataset.mapLayer === 'k' ? 'k' : 'm';
+        mapRoot.dataset.mapLayerActive = nextLayer;
+        mapRoot.querySelectorAll('[data-map-layer]').forEach((btn) => {
+            const active = btn.dataset.mapLayer === nextLayer;
+            btn.classList.toggle('is-active', active);
+            btn.setAttribute('aria-pressed', String(active));
+        });
+        const frame = mapRoot.querySelector('[data-google-map-frame]');
+        if (frame?.dataset.currentLat && frame?.dataset.currentLng) {
+            const currentTitle = mapRoot.querySelector('[data-map-active-title]')?.textContent?.trim() || '';
+            updateGoogleMapFrame(
+                mapRoot,
+                frame.dataset.currentLat,
+                frame.dataset.currentLng,
+                currentTitle,
+                Number(frame.dataset.currentZoom || 16)
+            );
+        }
+        return;
+    }
+
+    // Center Google Maps back on the searched target campus / GPS location
+    const targetBtn = event.target.closest('[data-map-target]');
+    if (targetBtn) {
+        const mapRoot = targetBtn.closest('[data-nearby-map]');
+        if (!mapRoot) return;
+        targetBtn.classList.add('is-active');
+        targetBtn.setAttribute('aria-pressed', 'true');
+        mapRoot.querySelectorAll('[data-map-pin]').forEach((btn) => {
+            btn.classList.remove('is-active');
+            btn.setAttribute('aria-pressed', 'false');
+        });
+        updateGoogleMapFrame(
+            mapRoot,
+            targetBtn.dataset.targetLat,
+            targetBtn.dataset.targetLng,
+            targetBtn.dataset.targetLabel || 'Selected location',
+            15
+        );
+        return;
+    }
+
+    // Focus a specific boarding house / apartment on Google Maps + update preview card
     const pin = event.target.closest('[data-map-pin]');
     if (!pin) return;
     const mapRoot = pin.closest('[data-nearby-map]');
     if (!mapRoot) return;
+
+    const targetControl = mapRoot.querySelector('[data-map-target]');
+    if (targetControl) {
+        targetControl.classList.remove('is-active');
+        targetControl.setAttribute('aria-pressed', 'false');
+    }
 
     mapRoot.querySelectorAll('[data-map-pin]').forEach((btn) => {
         const active = btn === pin;
         btn.classList.toggle('is-active', active);
         btn.setAttribute('aria-pressed', String(active));
     });
+
+    updateGoogleMapFrame(mapRoot, pin.dataset.pinLat, pin.dataset.pinLng, pin.dataset.pinName, 16);
 
     const preview = mapRoot.querySelector('[data-map-preview]');
     if (!preview) return;
@@ -248,12 +332,22 @@ document.addEventListener('click', (event) => {
     setText('[data-preview-name]', pin.dataset.pinName);
     setText('[data-preview-type]', pin.dataset.pinType);
     setText('[data-preview-area]', pin.dataset.pinArea);
-    setText('[data-preview-avail]', pin.dataset.pinAvail);
     setText('[data-preview-rate]', pin.dataset.pinRate);
+
+    const availEl = preview.querySelector('[data-preview-avail]');
+    if (availEl) {
+        availEl.textContent = pin.dataset.pinAvail || '';
+        availEl.className = 'vacancy-chip' + (pin.dataset.pinAvailClass ? ' ' + pin.dataset.pinAvailClass : '');
+    }
     const distWrap = preview.querySelector('[data-preview-distance] span');
     if (distWrap) distWrap.textContent = pin.dataset.pinDistance || '';
     const link = preview.querySelector('[data-preview-link]');
     if (link && pin.dataset.pinUrl) link.href = pin.dataset.pinUrl;
+    const gmapsLink = preview.querySelector('[data-preview-gmaps]');
+    if (gmapsLink && pin.dataset.pinGmaps) gmapsLink.href = pin.dataset.pinGmaps;
+    const dirLink = preview.querySelector('[data-preview-directions]');
+    if (dirLink && pin.dataset.pinDirections) dirLink.href = pin.dataset.pinDirections;
+
     const img = preview.querySelector('[data-preview-img]');
     if (img) {
         if (pin.dataset.pinImage) {

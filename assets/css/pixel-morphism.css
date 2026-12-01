@@ -22,9 +22,10 @@
     --pixel-cta-ink: #ffffff;
     --pixel-cta-bevel-hi: rgba(255, 255, 255, 0.28);
     --pixel-cta-bevel-lo: rgba(2, 6, 23, 0.34);
-    --pixel-hero-scrim: linear-gradient(95deg, rgba(255, 245, 228, 0.92) 0%, rgba(255, 245, 228, 0.72) 44%, rgba(15, 23, 42, 0.16) 76%, rgba(15, 23, 42, 0.24) 100%);
+    --pixel-hero-scrim: none;
     --pixel-hero-title: #071929;
-    --pixel-hero-sub: #1e293b;
+    --pixel-hero-sub: #0f172a;
+    --pixel-hero-text-halo: 0 2px 0 rgba(255, 250, 238, 0.88), 0 0 14px rgba(255, 250, 238, 0.72);
     --pixel-pill-bg: rgba(15, 23, 42, 0.86);
     --pixel-pill-ink: #ffffff;
     --pixel-pill-border: rgba(255, 255, 255, 0.24);
@@ -56,6 +57,7 @@
     --pixel-hero-scrim: linear-gradient(95deg, rgba(7, 13, 20, 0.94) 0%, rgba(7, 13, 20, 0.80) 46%, rgba(7, 13, 20, 0.36) 78%, rgba(7, 13, 20, 0.48) 100%);
     --pixel-hero-title: #ffffff;
     --pixel-hero-sub: #e2e8f0;
+    --pixel-hero-text-halo: none;
     --pixel-pill-bg: rgba(7, 13, 20, 0.90);
     --pixel-pill-ink: #f8fafc;
     --pixel-pill-border: rgba(94, 234, 212, 0.45);
@@ -139,6 +141,7 @@
     font-weight: 700;
     letter-spacing: -.01em;
     color: var(--pixel-hero-title);
+    text-shadow: var(--pixel-hero-text-halo);
     text-wrap: balance;
 }
 
@@ -146,9 +149,10 @@
     margin: 0;
     max-width: 44ch;
     font-size: 1rem;
-    font-weight: 600;
+    font-weight: 700;
     line-height: 1.45;
     color: var(--pixel-hero-sub);
+    text-shadow: var(--pixel-hero-text-halo);
 }
 
 /* Frosted Pixel-Bevel Search Window (Matches Reference Image Card) */
@@ -342,8 +346,10 @@
 
 .portal-student .panel,
 .portal-student .stat-card,
+.portal-student .portal-page-heading,
 .pixel-guide-page .panel,
-.pixel-guide-page .stat-card {
+.pixel-guide-page .stat-card,
+.pixel-guide-page .portal-page-heading {
     border: 2px solid var(--pixel-border);
     border-radius: var(--pixel-radius);
     background: var(--pixel-surface);

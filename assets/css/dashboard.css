@@ -26,7 +26,7 @@
 .portal-logout button { min-height: 40px; width: 100%; border: 0; background: transparent; text-align: left; }
 
 .portal-main { width: min(100%, 1460px); justify-self: center; padding: clamp(24px, 2.8vw, 32px) clamp(20px, 2.8vw, 32px) 56px; min-width: 0; }
-.portal-page-heading { display: flex; gap: 12px 20px; flex-wrap: wrap; align-items: center; justify-content: space-between; min-height: 48px; padding-bottom: 16px; margin-bottom: 24px; border-bottom: 1px solid var(--hairline); }
+.portal-page-heading { display: flex; gap: 12px 20px; flex-wrap: wrap; align-items: center; justify-content: space-between; min-height: 48px; padding: 16px 20px; margin-bottom: 24px; border: 1px solid var(--hairline); border-radius: var(--panel-radius); background: var(--surface); box-shadow: var(--clay-shadow); }
 .portal-page-heading h1 { color: var(--ink); font-size: clamp(24px, 2.5vw, 36px); line-height: 1.15; }
 .portal-page-heading p { color: var(--secondary); margin-top: 4px; max-width: 64ch; font-size: .9375rem; }
 .portal-page-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: end; gap: 8px; }

@@ -18,7 +18,7 @@
 .signup-steps li[aria-current] .step-dot { background: var(--cta-bg); color: var(--cta-ink); }
 .signup-location { display: flex; align-items: flex-start; gap: 12px; padding-top: 12px; border-top: 1px solid var(--nav-green-line); color: var(--nav-green-muted); font-size: .875rem; }
 .signup-location .icon { margin-top: 2px; color: var(--teal); }
-.account-stage { min-width: 0; display: flex; justify-content: center; align-items: center; flex-direction: column; gap: 20px; padding: 32px clamp(24px, 4vw, 56px); background: var(--canvas); }
+.account-stage { min-width: 0; display: flex; justify-content: center; align-items: center; flex-direction: column; gap: 20px; padding: 32px clamp(24px, 4vw, 56px); background: transparent; }
 .account-card { width: min(100%, 460px); padding: clamp(20px, 2.4vw, 32px); border: 1px solid var(--hairline); border-radius: var(--panel-radius); background: var(--surface); box-shadow: var(--clay-shadow); }
 .register-layout .account-card { width: min(100%, 600px); }
 .account-card h1 { color: var(--ink); font-size: clamp(24px, 2.4vw, 32px); }
@@ -44,7 +44,7 @@
 .account-switch { margin-top: 16px; }
 .account-switch a, .account-alt-link { color: var(--teal-accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .account-switch a:hover, .account-alt-link:hover { color: var(--teal); }
-.account-alt-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.account-alt-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 16px; border: 1px solid var(--hairline); border-radius: var(--control-radius); background: var(--surface); box-shadow: var(--clay-shadow); }
 .role-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 20px; }
 .role-tabs a { display: grid; align-content: center; gap: 4px; min-height: 76px; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--control-radius); transition: background-color var(--feedback), border-color var(--feedback); }
 .role-tabs a:hover { border-color: var(--teal-accent); }

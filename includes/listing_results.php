@@ -18,12 +18,18 @@ $refineActive = [
 ];
 $refineCount = count(array_filter($refineActive, static fn ($v) => is_array($v) ? $v !== [] : (bool) $v));
 
-// Prepare plotted coordinates for the interactive Antique Nearby Accommodations Map
+// Prepare real Antique coordinates for the live Google Maps Nearby Accommodations Map
 $mapPoints = [];
+$hasTargetPin = $targetLocation !== null && $targetLocation['lat'] !== null && $targetLocation['lng'] !== null;
+$targetLat = $hasTargetPin ? (float) $targetLocation['lat'] : null;
+$targetLng = $hasTargetPin ? (float) $targetLocation['lng'] : null;
+
 foreach ($listings as $idx => $item) {
     if ($item['effective_lat'] === null || $item['effective_lng'] === null) {
         continue;
     }
+    $ptLat = (float) $item['effective_lat'];
+    $ptLng = (float) $item['effective_lng'];
     $mapPoints[] = [
         'index' => $idx,
         'id' => (int) $item['property_id'],
@@ -31,59 +37,24 @@ foreach ($listings as $idx => $item) {
         'type' => (string) ($item['property_type'] ?? 'boarding_house'),
         'type_label' => property_type_label($item['property_type'] ?? 'boarding_house'),
         'area' => $item['barangay_name'] . ', ' . $item['municipality_name'],
-        'lat' => (float) $item['effective_lat'],
-        'lng' => (float) $item['effective_lng'],
+        'lat' => $ptLat,
+        'lng' => $ptLng,
+        'coords_label' => number_format($ptLat, 5, '.', '') . ', ' . number_format($ptLng, 5, '.', ''),
         'distance_m' => $item['distance_from_target_m'] !== null ? (int) $item['distance_from_target_m'] : null,
         'from_rate' => $item['from_rate'] !== null ? display_price($item['from_rate']) . '/mo' : 'Inquire for rates',
         'availability' => availability_label((int) $item['beds_available'], (int) $item['bed_capacity']),
         'avail_class' => availability_class((int) $item['beds_available'], (int) $item['bed_capacity']),
         'image' => $item['image_path'] ? media_url((string) $item['image_path']) : '',
         'url' => url('property.php?id=' . (int) $item['property_id']),
+        'gmaps_embed' => google_maps_embed_url($ptLat, $ptLng, 16, 'm'),
+        'gmaps_url' => google_maps_place_url($ptLat, $ptLng),
+        'gmaps_directions' => google_maps_directions_url($ptLat, $ptLng, $targetLat, $targetLng),
     ];
 }
-$hasTargetPin = $targetLocation !== null && $targetLocation['lat'] !== null && $targetLocation['lng'] !== null;
 $showNearbyMap = count($mapPoints) > 0;
 if ($showNearbyMap) {
-    $lats = array_column($mapPoints, 'lat');
-    $lngs = array_column($mapPoints, 'lng');
-    if ($hasTargetPin) {
-        $lats[] = (float) $targetLocation['lat'];
-        $lngs[] = (float) $targetLocation['lng'];
-    }
-    $minLat = min($lats);
-    $maxLat = max($lats);
-    $minLng = min($lngs);
-    $maxLng = max($lngs);
-    $latSpan = max($maxLat - $minLat, 0.008);
-    $lngSpan = max($maxLng - $minLng, 0.008);
-    $padLat = $latSpan * 0.16;
-    $padLng = $lngSpan * 0.16;
-    $minLat -= $padLat;
-    $maxLat += $padLat;
-    $minLng -= $padLng;
-    $maxLng += $padLng;
-
-    $toPercent = static function (float $lat, float $lng) use ($minLat, $maxLat, $minLng, $maxLng): array {
-        $x = (($lng - $minLng) / max($maxLng - $minLng, 0.0001)) * 100.0;
-        $y = (1.0 - (($lat - $minLat) / max($maxLat - $minLat, 0.0001))) * 100.0;
-        return [
-            round(max(8.0, min(92.0, $x)), 2),
-            round(max(10.0, min(90.0, $y)), 2),
-        ];
-    };
-
-    foreach ($mapPoints as &$pt) {
-        [$pt['x'], $pt['y']] = $toPercent($pt['lat'], $pt['lng']);
-    }
-    unset($pt);
-    $targetPinPos = $hasTargetPin ? $toPercent((float) $targetLocation['lat'], (float) $targetLocation['lng']) : null;
-    $osmCenterLat = $hasTargetPin ? (float) $targetLocation['lat'] : ($minLat + $maxLat) / 2;
-    $osmCenterLng = $hasTargetPin ? (float) $targetLocation['lng'] : ($minLng + $maxLng) / 2;
-    $osmAreaUrl = 'https://www.openstreetmap.org/?mlat=' . rawurlencode(number_format($osmCenterLat, 6, '.', ''))
-        . '&mlon=' . rawurlencode(number_format($osmCenterLng, 6, '.', '')) . '#map=15/'
-        . rawurlencode(number_format($osmCenterLat, 5, '.', '')) . '/'
-        . rawurlencode(number_format($osmCenterLng, 5, '.', ''));
     $firstPin = $mapPoints[0];
+    $targetEmbedUrl = $hasTargetPin ? google_maps_embed_url($targetLat, $targetLng, 15, 'm') : null;
 }
 ?>
 
@@ -142,52 +113,91 @@ if ($showNearbyMap) {
 </div>
 
 <?php if ($showNearbyMap): ?>
-    <details class="nearby-map-panel" open data-nearby-map>
+    <details class="nearby-map-panel" open data-nearby-map data-map-layer-active="m">
         <summary class="nearby-map-summary">
-            <span class="nearby-map-title"><?= icon('map') ?> <strong>Nearby Accommodations Map</strong> <small class="muted">(<?= count($mapPoints) ?> plotted<?= $hasTargetPin ? ' around ' . e($targetLocation['short_label']) : ' in Antique' ?>)</small></span>
+            <span class="nearby-map-title"><?= icon('map') ?> <strong>Nearby Accommodations Map</strong> <small class="muted">(<?= count($mapPoints) ?> real locations<?= $hasTargetPin ? ' near ' . e($targetLocation['short_label']) : ' in Antique' ?> · Google Maps)</small></span>
             <span class="nearby-map-toggle-hint">Toggle map</span>
         </summary>
         <div class="nearby-map-body">
-            <div class="nearby-map-stage" role="region" aria-label="Interactive proximity map of nearby boarding houses and apartments">
-                <div class="nearby-map-grid" aria-hidden="true"></div>
-                <?php if ($targetPinPos): ?>
-                    <div class="nearby-map-ring ring-inner" style="left:<?= e((string) $targetPinPos[0]) ?>%;top:<?= e((string) $targetPinPos[1]) ?>%;" aria-hidden="true"></div>
-                    <div class="nearby-map-ring ring-outer" style="left:<?= e((string) $targetPinPos[0]) ?>%;top:<?= e((string) $targetPinPos[1]) ?>%;" aria-hidden="true"></div>
-                    <div class="map-pin-target" style="left:<?= e((string) $targetPinPos[0]) ?>%;top:<?= e((string) $targetPinPos[1]) ?>%;">
+            <div class="nearby-map-main">
+                <div class="gmap-toolbar" role="toolbar" aria-label="Google Maps controls">
+                    <div class="gmap-active-label">
                         <?= icon('pin') ?>
-                        <span><?= e($targetLocation['short_label']) ?></span>
+                        <strong data-map-active-title><?= e($firstPin['name']) ?></strong>
+                        <span class="muted num-tabular" data-map-active-coords><?= e($firstPin['coords_label']) ?></span>
                     </div>
-                <?php endif; ?>
-                <?php foreach ($mapPoints as $ptIdx => $pt):
-                    $distLabel = $pt['distance_m'] !== null
-                        ? campus_distance($pt['distance_m']) . ' · ' . walk_or_ride_label($pt['distance_m'])
-                        : $pt['area'];
-                ?>
-                    <button
-                        type="button"
-                        class="map-pin-item type-<?= e($pt['type']) ?><?= $ptIdx === 0 ? ' is-active' : '' ?>"
-                        style="left:<?= e((string) $pt['x']) ?>%;top:<?= e((string) $pt['y']) ?>%;"
-                        data-map-pin
-                        data-pin-name="<?= e($pt['name']) ?>"
-                        data-pin-type="<?= e($pt['type_label']) ?>"
-                        data-pin-area="<?= e($pt['area']) ?>"
-                        data-pin-distance="<?= e($distLabel) ?>"
-                        data-pin-rate="<?= e($pt['from_rate']) ?>"
-                        data-pin-avail="<?= e($pt['availability']) ?>"
-                        data-pin-image="<?= e($pt['image']) ?>"
-                        data-pin-url="<?= e($pt['url']) ?>"
-                        aria-label="<?= e($pt['name']) ?> (<?= e($pt['type_label']) ?>, <?= e($distLabel) ?>, <?= e($pt['from_rate']) ?>)"
-                        aria-pressed="<?= $ptIdx === 0 ? 'true' : 'false' ?>"
-                    >
-                        <span class="map-pin-dot"><?= $ptIdx + 1 ?></span>
-                        <span class="map-pin-label"><?= e(mb_strimwidth($pt['name'], 0, 22, '…')) ?></span>
-                    </button>
-                <?php endforeach; ?>
-                <div class="nearby-map-legend" aria-label="Map legend">
-                    <?php if ($targetPinPos): ?><span><i class="legend-dot is-target"></i> Selected location</span><?php endif; ?>
-                    <span><i class="legend-dot is-boarding"></i> Boarding House</span>
-                    <span><i class="legend-dot is-apartment"></i> Apartment</span>
-                    <span><i class="legend-dot is-other"></i> Dorm / Bedspace</span>
+                    <div class="gmap-toolbar-controls">
+                        <?php if ($hasTargetPin): ?>
+                            <button
+                                type="button"
+                                class="gmap-ctrl-btn"
+                                data-map-target
+                                data-target-lat="<?= e(number_format($targetLat, 6, '.', '')) ?>"
+                                data-target-lng="<?= e(number_format($targetLng, 6, '.', '')) ?>"
+                                data-target-label="<?= e($targetLocation['short_label']) ?>"
+                                aria-pressed="false"
+                            >
+                                <?= icon('pin') ?> <span><?= e($targetLocation['short_label']) ?></span>
+                            </button>
+                        <?php endif; ?>
+                        <div class="gmap-layer-toggle" role="group" aria-label="Map layer">
+                            <button type="button" class="is-active" data-map-layer="m" aria-pressed="true">Map</button>
+                            <button type="button" data-map-layer="k" aria-pressed="false">Satellite</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="nearby-map-stage is-google-maps" role="region" aria-label="Live Google Maps view of nearby boarding houses and apartments in Antique">
+                    <iframe
+                        class="google-map-embed"
+                        data-google-map-frame
+                        data-current-lat="<?= e(number_format($firstPin['lat'], 6, '.', '')) ?>"
+                        data-current-lng="<?= e(number_format($firstPin['lng'], 6, '.', '')) ?>"
+                        data-current-zoom="16"
+                        src="<?= e($firstPin['gmaps_embed']) ?>"
+                        loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade"
+                        allowfullscreen
+                        title="Google Maps location of <?= e($firstPin['name']) ?>"
+                    ></iframe>
+                </div>
+
+                <div class="gmap-pin-strip" role="list" aria-label="Select a nearby accommodation to view on Google Maps">
+                    <?php foreach ($mapPoints as $ptIdx => $pt):
+                        $distLabel = $pt['distance_m'] !== null
+                            ? campus_distance($pt['distance_m']) . ' · ' . walk_or_ride_label($pt['distance_m'])
+                            : $pt['area'];
+                        $shortDist = $pt['distance_m'] !== null ? campus_distance($pt['distance_m']) : $pt['area'];
+                    ?>
+                        <button
+                            type="button"
+                            role="listitem"
+                            class="gmap-pin-chip type-<?= e($pt['type']) ?><?= $ptIdx === 0 ? ' is-active' : '' ?>"
+                            data-map-pin
+                            data-pin-lat="<?= e(number_format($pt['lat'], 6, '.', '')) ?>"
+                            data-pin-lng="<?= e(number_format($pt['lng'], 6, '.', '')) ?>"
+                            data-pin-coords="<?= e($pt['coords_label']) ?>"
+                            data-pin-name="<?= e($pt['name']) ?>"
+                            data-pin-type="<?= e($pt['type_label']) ?>"
+                            data-pin-area="<?= e($pt['area']) ?>"
+                            data-pin-distance="<?= e($distLabel) ?>"
+                            data-pin-rate="<?= e($pt['from_rate']) ?>"
+                            data-pin-avail="<?= e($pt['availability']) ?>"
+                            data-pin-avail-class="<?= e(trim($pt['avail_class'])) ?>"
+                            data-pin-image="<?= e($pt['image']) ?>"
+                            data-pin-url="<?= e($pt['url']) ?>"
+                            data-pin-gmaps="<?= e($pt['gmaps_url']) ?>"
+                            data-pin-directions="<?= e($pt['gmaps_directions']) ?>"
+                            aria-label="Show <?= e($pt['name']) ?> on Google Maps (<?= e($pt['type_label']) ?>, <?= e($distLabel) ?>, <?= e($pt['from_rate']) ?>)"
+                            aria-pressed="<?= $ptIdx === 0 ? 'true' : 'false' ?>"
+                        >
+                            <span class="map-pin-dot"><?= $ptIdx + 1 ?></span>
+                            <span class="gmap-pin-text">
+                                <strong><?= e(mb_strimwidth($pt['name'], 0, 26, '…')) ?></strong>
+                                <small class="num-tabular"><?= e($shortDist) ?> · <?= e($pt['from_rate']) ?></small>
+                            </span>
+                        </button>
+                    <?php endforeach; ?>
                 </div>
             </div>
 
@@ -211,7 +221,8 @@ if ($showNearbyMap) {
                     <p class="map-preview-rate"><strong data-preview-rate><?= e($firstPin['from_rate']) ?></strong></p>
                     <div class="actions">
                         <a class="button small" data-preview-link href="<?= e($firstPin['url']) ?>">View Rooms &amp; Photos <?= icon('arrow') ?></a>
-                        <a class="button small secondary" target="_blank" rel="noopener" href="<?= e($osmAreaUrl) ?>"><?= icon('external') ?> OpenStreetMap</a>
+                        <a class="button small secondary" data-preview-gmaps target="_blank" rel="noopener" href="<?= e($firstPin['gmaps_url']) ?>"><?= icon('map') ?> Google Maps <?= icon('external') ?></a>
+                        <a class="button small secondary" data-preview-directions target="_blank" rel="noopener" href="<?= e($firstPin['gmaps_directions']) ?>"><?= icon('pin') ?> Directions</a>
                     </div>
                 </div>
             </aside>

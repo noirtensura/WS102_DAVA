@@ -138,9 +138,12 @@ $nearbySearchHref = ($effLat !== null && $effLng !== null)
     ? 'index.php?lat=' . rawurlencode((string) $effLat) . '&lng=' . rawurlencode((string) $effLng) . '&radius=2000#listings'
     : 'index.php?municipality=' . (int) $property['municipality_id'] . '#listings';
 $mapQuery = trim(($property['street_address'] ? $property['street_address'] . ', ' : '') . $property['barangay_name'] . ', ' . $place . ', Philippines');
-$mapUrl = $coordinates
-    ? 'https://www.openstreetmap.org/?mlat=' . rawurlencode((string) $property['latitude']) . '&mlon=' . rawurlencode((string) $property['longitude'])
-    : 'https://www.openstreetmap.org/search?query=' . rawurlencode($mapQuery);
+$mapUrl = ($effLat !== null && $effLng !== null)
+    ? google_maps_place_url($effLat, $effLng)
+    : google_maps_place_url(0.0, 0.0, $mapQuery);
+$directionsUrl = ($effLat !== null && $effLng !== null)
+    ? google_maps_directions_url($effLat, $effLng)
+    : null;
 
 $pageTitle = $property['property_name'];
 $isPropertyPage = true;
@@ -410,16 +413,16 @@ require __DIR__ . '/includes/header.php';
                 <?php if (!empty($property['nearest_landmark'])): ?>
                     <p class="muted">Landmark: <?= e($property['nearest_landmark']) ?></p>
                 <?php endif; ?>
-                <?php if ($coordinates):
-                    $lat = (float) $property['latitude'];
-                    $lng = (float) $property['longitude'];
-                    $bbox = implode(',', [$lng - .005, $lat - .0035, $lng + .005, $lat + .0035]);
-                    $embed = 'https://www.openstreetmap.org/export/embed.html?' . http_build_query(['bbox' => $bbox, 'layer' => 'mapnik', 'marker' => $lat . ',' . $lng]);
+                <?php if ($effLat !== null && $effLng !== null):
+                    $embed = google_maps_embed_url($effLat, $effLng, 16, 'm');
                 ?>
-                    <iframe class="property-map" loading="lazy" title="Map of <?= e($property['property_name']) ?>" src="<?= e($embed) ?>"></iframe>
+                    <iframe class="property-map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen title="Google Maps location of <?= e($property['property_name']) ?>" src="<?= e($embed) ?>"></iframe>
                 <?php endif; ?>
                 <div class="actions">
-                    <a class="button small secondary" target="_blank" rel="noopener" href="<?= e($mapUrl) ?>"><?= icon('map') ?> Open in OpenStreetMap <?= icon('external') ?></a>
+                    <a class="button small secondary" target="_blank" rel="noopener" href="<?= e($mapUrl) ?>"><?= icon('map') ?> Open in Google Maps <?= icon('external') ?></a>
+                    <?php if ($directionsUrl): ?>
+                        <a class="button small secondary" target="_blank" rel="noopener" href="<?= e($directionsUrl) ?>"><?= icon('pin') ?> Get Directions <?= icon('external') ?></a>
+                    <?php endif; ?>
                     <a class="button small secondary" href="<?= e(url($nearbySearchHref)) ?>"><?= icon('pin') ?> Find more nearby this area <?= icon('arrow') ?></a>
                 </div>
             </section>

@@ -419,3 +419,44 @@ function theme_toggle_button(string $extraClass = '', string $darkLabel = 'Dark'
         . '<span class="theme-toggle-label" data-theme-label>' . e($darkLabel) . '</span>'
         . '</button>';
 }
+
+function google_maps_embed_url(float $lat, float $lng, int $zoom = 16, string $mapType = 'm'): string
+{
+    $t = in_array($mapType, ['m', 'k', 'h'], true) ? $mapType : 'm';
+    $coord = number_format($lat, 6, '.', '') . ',' . number_format($lng, 6, '.', '');
+    return 'https://maps.google.com/maps?' . http_build_query([
+        'q' => $coord,
+        'hl' => 'en',
+        'z' => max(10, min(19, $zoom)),
+        't' => $t,
+        'output' => 'embed',
+    ]);
+}
+
+function google_maps_place_url(float $lat, float $lng, string $fallbackQuery = ''): string
+{
+    if ($fallbackQuery !== '' && ($lat === 0.0 && $lng === 0.0)) {
+        return 'https://www.google.com/maps/search/?' . http_build_query([
+            'api' => '1',
+            'query' => $fallbackQuery,
+        ]);
+    }
+    $coord = number_format($lat, 6, '.', '') . ',' . number_format($lng, 6, '.', '');
+    return 'https://www.google.com/maps/search/?' . http_build_query([
+        'api' => '1',
+        'query' => $coord,
+    ]);
+}
+
+function google_maps_directions_url(float $destLat, float $destLng, ?float $origLat = null, ?float $origLng = null): string
+{
+    $params = [
+        'api' => '1',
+        'destination' => number_format($destLat, 6, '.', '') . ',' . number_format($destLng, 6, '.', ''),
+    ];
+    if ($origLat !== null && $origLng !== null) {
+        $params['origin'] = number_format($origLat, 6, '.', '') . ',' . number_format($origLng, 6, '.', '');
+        $params['travelmode'] = 'walking';
+    }
+    return 'https://www.google.com/maps/dir/?' . http_build_query($params);
+}
