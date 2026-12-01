@@ -5,8 +5,8 @@ Dayon is a PHP and MariaDB web application for finding student **boarding houses
 ## Run on XAMPP
 
 1. Start Apache and MySQL in the XAMPP Control Panel.
-2. For a fresh installation, import [dayon_db.sql](database/dayon_db.sql), then [dayon_demo.sql](database/dayon_demo.sql), and [antique_upgrade.sql](database/antique_upgrade.sql) in phpMyAdmin.
-3. For an existing `dayon_db` installation, import [antique_upgrade.sql](database/antique_upgrade.sql) once to add boarding house/apartment types, flexible optional necessities, optional Antique permits, bookmark notes, and Antique-wide municipalities.
+2. For a fresh installation, import [dayon_db.sql](database/dayon_db.sql), then [dayon_demo.sql](database/dayon_demo.sql), [antique_upgrade.sql](database/antique_upgrade.sql), [location_coords_upgrade.sql](database/location_coords_upgrade.sql), [realistic_seed.sql](database/realistic_seed.sql), and [room_photos_antique_upgrade.sql](database/room_photos_antique_upgrade.sql) in phpMyAdmin.
+3. For an existing `dayon_db` installation, import [antique_upgrade.sql](database/antique_upgrade.sql), [location_coords_upgrade.sql](database/location_coords_upgrade.sql), and [room_photos_antique_upgrade.sql](database/room_photos_antique_upgrade.sql) to add per-room photo galleries, boarding house/apartment types across Antique, flexible optional necessities, optional Antique permits, bookmark notes, and Antique-wide coordinates.
 4. Open [Dayon](http://localhost/WS102_DAVA/) to start the student or landlord walkthrough. Choose **Find housing** to open the public finder.
 
 ## Demo Accounts (`DayonDemo2026!`)
@@ -21,7 +21,8 @@ Dayon is a PHP and MariaDB web application for finding student **boarding houses
 
 ## Key Capabilities
 
-- **Landlord Account & Flexible Listing Builder**: Landlords register and immediately post boarding houses, apartments, dormitories, or bedspaces with **multi-photo drag-and-drop uploads**, photo labels, optional quick first room creation, utilities/policies, and custom necessities rows. Only Property Name, Type, and Barangay are required; blank fields stay hidden automatically on public pages.
+- **Landlord Account, Room Photos & Tenant Management**: Landlords register and post boarding houses, apartments, dormitories, or bedspaces with **multi-photo property and per-room drag-and-drop uploads**, room descriptions and photo captions, live occupancy boards, tenant lease management (emergency contacts, active rent roll, current-month billing status), shared utility bill splitting, and Cash/GCash/Bank Transfer payment verification & receipt issuance.
+- **Nearby Location & Accommodation Discovery**: Students can search nearby Antique campuses, municipalities, barangays, landmarks, or GPS coordinates with an interactive **Nearby Accommodations Map**, Haversine distance & walk/ride estimates, per-room photo lightboxes, and a **Nearby Boarding Houses & Apartments** recommendation panel on every property page.
 - **Optional Antique Permits (Business Permit Not Required)**: Landlords can list and get approved with zero permits, or optionally add any Antique local permit (Barangay Clearance, Mayor's/BPLO Business Permit, BFP Fire Safety Certificate / FSIC, Municipal Sanitary Permit, Building/Occupancy Permit, DTI Registration, Gov ID, or Custom Local Permit) to earn verified public trust badges.
 - **Student Bookmarking & Comparison**: Students can bookmark any boarding house or apartment directly from search cards or detail pages, save personal reminder notes, and compare up to 4 listings side by side.
 - **Admin Control Center**:

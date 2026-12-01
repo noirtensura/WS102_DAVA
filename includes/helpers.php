@@ -184,6 +184,26 @@ function property_verified_permits(int $propertyId, int $landlordId, bool $inclu
     );
 }
 
+function room_images_map(array $roomIds): array
+{
+    $ids = array_values(array_unique(array_filter(array_map('intval', $roomIds), static fn (int $v): bool => $v > 0)));
+    if (!$ids) {
+        return [];
+    }
+    $placeholders = implode(',', array_fill(0, count($ids), '?'));
+    $grouped = [];
+    foreach (rows(
+        "SELECT room_image_id, room_id, image_path, caption, is_primary
+         FROM room_images
+         WHERE room_id IN ({$placeholders})
+         ORDER BY room_id, is_primary DESC, room_image_id ASC",
+        $ids
+    ) as $img) {
+        $grouped[(int) $img['room_id']][] = $img;
+    }
+    return $grouped;
+}
+
 function student_bookmark_count(?array $account): int
 {
     if (($account['role_name'] ?? '') !== 'student') {
@@ -225,14 +245,14 @@ function media_url(string $path): string
 
 function upload_path(string $path): ?string
 {
-    return preg_match('~^(properties|verifications|payments|maintenance)/[a-f0-9]{32}\.(jpg|png|webp|pdf)$~D', $path)
+    return preg_match('~^(properties|rooms|verifications|payments|maintenance)/[a-f0-9]{32}\.(jpg|png|webp|pdf)$~D', $path)
         ? UPLOAD_ROOT . '/' . $path
         : null;
 }
 
 function store_uploaded_file(array $file, string $folder): string
 {
-    if (!in_array($folder, ['properties', 'verifications', 'payments', 'maintenance'], true)) {
+    if (!in_array($folder, ['properties', 'rooms', 'verifications', 'payments', 'maintenance'], true)) {
         throw new LogicException('Unknown upload folder.');
     }
     if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'])

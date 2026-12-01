@@ -315,8 +315,10 @@ function find_nearest_properties(array $filters, ?array $target = null): array
          ), scored AS (
              SELECT p.property_id, p.property_name, p.property_type, p.distance_to_campus_m, p.gender_policy,
                     p.nearest_school, p.nearest_landmark, p.water_billing, p.electricity_billing, p.wifi_policy,
-                    p.no_curfew, p.is_featured, p.approved_at, b.barangay_id, b.barangay_name,
+                    p.curfew_time, p.no_curfew, p.is_featured, p.approved_at, b.barangay_id, b.barangay_name,
                     m.municipality_id, m.municipality_name,
+                    COALESCE(p.latitude, b.latitude, m.latitude) AS effective_lat,
+                    COALESCE(p.longitude, b.longitude, m.longitude) AS effective_lng,
                     room_totals.from_rate, COALESCE(room_totals.beds_available, 0) AS beds_available,
                     COALESCE(room_totals.bed_capacity, 0) AS bed_capacity,
                     COALESCE(room_totals.room_count, 0) AS room_count,
@@ -324,6 +326,8 @@ function find_nearest_properties(array $filters, ?array $target = null): array
                     (SELECT image_path FROM property_images WHERE property_id = p.property_id
                      ORDER BY is_primary DESC, image_id ASC LIMIT 1) AS image_path,
                     (SELECT COUNT(*) FROM property_images WHERE property_id = p.property_id) AS photo_count,
+                    (SELECT COUNT(*) FROM room_images ri JOIN rooms r ON r.room_id = ri.room_id
+                     WHERE r.property_id = p.property_id AND r.is_active = 1) AS room_photo_count,
                     (SELECT COUNT(*) FROM landlord_permits pm
                      WHERE pm.landlord_id = p.landlord_id
                        AND (pm.property_id = p.property_id OR pm.property_id IS NULL)
@@ -373,6 +377,40 @@ function find_properties(array $filters): array
 {
     $target = resolve_target_location($filters);
     return find_nearest_properties($filters, $target)['listings'];
+}
+
+function find_nearby_to_property(int $propertyId, ?float $lat, ?float $lng, int $limit = 4): array
+{
+    $limit = max(1, min($limit, 8));
+    $hasCoords = $lat !== null && $lng !== null;
+    $effLat = 'COALESCE(p.latitude, b.latitude, m.latitude)';
+    $effLng = 'COALESCE(p.longitude, b.longitude, m.longitude)';
+    $distSelect = $hasCoords
+        ? "CASE WHEN {$effLat} IS NOT NULL AND {$effLng} IS NOT NULL THEN ROUND(6371000 * 2 * ASIN(LEAST(1.0, SQRT(POWER(SIN(RADIANS({$effLat} - ?) / 2), 2) + COS(RADIANS(?)) * COS(RADIANS({$effLat})) * POWER(SIN(RADIANS({$effLng} - ?) / 2), 2))))) ELSE NULL END AS distance_m"
+        : 'NULL AS distance_m';
+    $params = $hasCoords ? [$lat, $lat, $lng, DAYON_PROVINCE, $propertyId] : [DAYON_PROVINCE, $propertyId];
+    $orderSql = $hasCoords
+        ? 'distance_m IS NULL ASC, distance_m ASC, p.is_featured DESC, p.property_id ASC'
+        : 'p.is_featured DESC, p.property_id ASC';
+
+    return rows(
+        "SELECT p.property_id, p.property_name, p.property_type, p.nearest_school, p.nearest_landmark,
+                b.barangay_name, m.municipality_name,
+                {$distSelect},
+                (SELECT image_path FROM property_images WHERE property_id = p.property_id ORDER BY is_primary DESC, image_id ASC LIMIT 1) AS image_path,
+                (SELECT MIN(v.monthly_rate_per_bed) FROM vw_room_vacancy v WHERE v.property_id = p.property_id AND v.is_active = 1) AS from_rate,
+                (SELECT COALESCE(SUM(v.available_beds), 0) FROM vw_room_vacancy v WHERE v.property_id = p.property_id AND v.is_active = 1) AS beds_available,
+                (SELECT COALESCE(SUM(v.max_capacity), 0) FROM vw_room_vacancy v WHERE v.property_id = p.property_id AND v.is_active = 1) AS bed_capacity
+         FROM properties p
+         JOIN landlord_profiles lp USING (landlord_id)
+         JOIN users owner ON owner.user_id = p.landlord_id
+         JOIN barangays b USING (barangay_id)
+         JOIN municipalities m USING (municipality_id)
+         WHERE " . PUBLIC_APPROVAL . " AND " . PUBLIC_LOCATION . " AND p.property_id <> ?
+         ORDER BY {$orderSql}
+         LIMIT {$limit}",
+        $params
+    );
 }
 
 function campus_distance(int $meters): string

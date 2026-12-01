@@ -197,6 +197,7 @@ CREATE TABLE rooms (
     room_type ENUM('solo', 'shared', 'studio') NOT NULL,
     max_capacity TINYINT UNSIGNED NOT NULL,
     monthly_rate_per_bed DECIMAL(10, 2) NOT NULL,
+    description VARCHAR(500) NULL,
     is_active TINYINT(1) NOT NULL DEFAULT 1,
     UNIQUE KEY uq_property_room_number (property_id, room_number),
     INDEX idx_rooms_filter (room_type, monthly_rate_per_bed, is_active),
@@ -205,12 +206,34 @@ CREATE TABLE rooms (
     CONSTRAINT fk_room_property FOREIGN KEY (property_id) REFERENCES properties(property_id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+CREATE TABLE room_images (
+    room_image_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    room_id BIGINT UNSIGNED NOT NULL,
+    image_path VARCHAR(255) NOT NULL,
+    caption VARCHAR(120) NULL,
+    is_primary TINYINT(1) NOT NULL DEFAULT 0,
+    uploaded_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_room_images_room (room_id, is_primary, room_image_id),
+    CONSTRAINT fk_room_image_room FOREIGN KEY (room_id) REFERENCES rooms(room_id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 CREATE TABLE room_amenities (
     room_id BIGINT UNSIGNED NOT NULL,
     amenity_id SMALLINT UNSIGNED NOT NULL,
     PRIMARY KEY (room_id, amenity_id),
     CONSTRAINT fk_ra_room FOREIGN KEY (room_id) REFERENCES rooms(room_id) ON DELETE CASCADE,
     CONSTRAINT fk_ra_amenity FOREIGN KEY (amenity_id) REFERENCES amenities(amenity_id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE room_images (
+    room_image_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    room_id BIGINT UNSIGNED NOT NULL,
+    image_path VARCHAR(255) NOT NULL,
+    caption VARCHAR(120) NULL,
+    is_primary TINYINT(1) NOT NULL DEFAULT 0,
+    uploaded_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_room_images_room (room_id, is_primary, room_image_id),
+    CONSTRAINT fk_room_image_room FOREIGN KEY (room_id) REFERENCES rooms(room_id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 -- ============================================================================
@@ -485,6 +508,7 @@ SELECT
     r.room_type,
     r.max_capacity,
     r.monthly_rate_per_bed,
+    r.description,
     r.is_active,
     COUNT(l.lease_id) AS occupied_beds,
     (r.max_capacity - COUNT(l.lease_id)) AS available_beds,
@@ -506,6 +530,7 @@ GROUP BY
     r.room_type,
     r.max_capacity,
     r.monthly_rate_per_bed,
+    r.description,
     r.is_active;
 
 CREATE OR REPLACE VIEW vw_invoice_summary AS

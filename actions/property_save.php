@@ -23,7 +23,10 @@ landlord_post($returnPath, function (int $landlordId, array &$newUploads, array 
         if (scalar('SELECT EXISTS (SELECT 1 FROM rooms r JOIN leases l ON l.room_id = r.room_id WHERE r.property_id = ?) OR EXISTS (SELECT 1 FROM rooms r JOIN reservations q ON q.room_id = r.room_id WHERE r.property_id = ?) OR EXISTS (SELECT 1 FROM reports WHERE property_id = ?)', [$propertyId, $propertyId, $propertyId])) {
             throw new DomainException('This property has lease, request, or report history and must be retained.');
         }
-        $obsoleteUploads = array_column(rows('SELECT image_path FROM property_images WHERE property_id = ?', [$propertyId]), 'image_path');
+        $obsoleteUploads = array_merge(
+            array_column(rows('SELECT image_path FROM property_images WHERE property_id = ?', [$propertyId]), 'image_path'),
+            array_column(rows('SELECT ri.image_path FROM room_images ri JOIN rooms r USING (room_id) WHERE r.property_id = ?', [$propertyId]), 'image_path')
+        );
         query('DELETE FROM properties WHERE property_id = ?', [$propertyId]);
         audit($landlordId, 'property_deleted', 'properties', $propertyId);
         return 'Property removed.';
@@ -210,11 +213,17 @@ landlord_post($returnPath, function (int $landlordId, array &$newUploads, array 
                 }
                 $roomCap = field('initial_max_capacity') !== '' ? field_integer('initial_max_capacity', 'bed capacity', 1, 255) : 1;
                 $roomType = $optionalChoice('initial_room_type', ['solo', 'shared', 'studio']) ?? 'shared';
+                $roomDesc = field_text('initial_room_description', 'initial room description', 500, false) ?: null;
                 query(
-                    'INSERT INTO rooms (property_id, room_number, floor_number, room_type, max_capacity, monthly_rate_per_bed, is_active)
-                     VALUES (?, ?, 1, ?, ?, ?, 1)',
-                    [$propertyId, $roomLabel, $roomType, $roomCap, $roomRate]
+                    'INSERT INTO rooms (property_id, room_number, floor_number, room_type, max_capacity, monthly_rate_per_bed, description, is_active)
+                     VALUES (?, ?, 1, ?, ?, ?, ?, 1)',
+                    [$propertyId, $roomLabel, $roomType, $roomCap, $roomRate, $roomDesc]
                 );
+                $initRoomId = (int) $pdo->lastInsertId();
+                foreach (save_uploads('initial_room_photos', 'rooms', 8) as $rIdx => $rPath) {
+                    $newUploads[] = $rPath;
+                    query('INSERT INTO room_images (room_id, image_path, is_primary) VALUES (?, ?, ?)', [$initRoomId, $rPath, $rIdx === 0 ? 1 : 0]);
+                }
             }
         }
         replace_amenities('property', $propertyId);

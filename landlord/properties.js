@@ -102,7 +102,7 @@ document.querySelectorAll('[data-custom-details]').forEach((builder) => {
         div.innerHTML =
             '<input type="text" name="custom_label[]" maxlength="80" placeholder="Label (e.g. Appliance Fee)">' +
             '<input type="text" name="custom_value[]" maxlength="240" placeholder="Detail (e.g. ₱150/mo for rice cooker)">' +
-            '<button type="button" class="button small secondary icon-only" data-remove-custom-row aria-label="Remove row">✕</button>';
+            '<button type="button" class="button small secondary icon-only" data-remove-custom-row aria-label="Remove row"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m-9 0h10l-1 14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L6 6Z"/></svg></button>';
         return div;
     };
 

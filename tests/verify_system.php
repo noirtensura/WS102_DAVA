@@ -54,18 +54,22 @@ pass("Static Strict-Types Audit ({$phpCount} PHP files)");
 require_once $root . '/config/constants.php';
 require_once $root . '/config/db.php';
 $pdo = connect_database();
-$requiredTables = ['roles', 'users', 'student_profiles', 'landlord_profiles', 'landlord_permits', 'municipalities', 'barangays', 'properties', 'property_images', 'amenities', 'rooms', 'bookmarks', 'reservations', 'leases', 'rent_invoices', 'invoice_items', 'payments', 'maintenance_requests', 'announcements', 'reports', 'audit_logs'];
+$requiredTables = ['roles', 'users', 'student_profiles', 'landlord_profiles', 'landlord_permits', 'municipalities', 'barangays', 'properties', 'property_images', 'amenities', 'rooms', 'room_images', 'bookmarks', 'reservations', 'leases', 'rent_invoices', 'invoice_items', 'payments', 'maintenance_requests', 'announcements', 'reports', 'audit_logs'];
 foreach ($requiredTables as $tbl) {
     $exists = (int) $pdo->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = '{$tbl}'")->fetchColumn();
     if ($exists !== 1) {
         fail('Database Schema Gate', "Missing table: {$tbl}");
     }
 }
+$roomImageCount = (int) $pdo->query('SELECT COUNT(*) FROM room_images')->fetchColumn();
+if ($roomImageCount < 10) {
+    fail('Room Photos Seed Gate', "Expected seeded room photos in room_images, found {$roomImageCount}");
+}
 $munCoords = (int) $pdo->query("SELECT COUNT(*) FROM municipalities WHERE province_name = 'Antique' AND latitude IS NOT NULL AND longitude IS NOT NULL")->fetchColumn();
 if ($munCoords < 18) {
     fail('Database Geospatial Gate', "Expected 18 Antique municipalities with coordinates, found {$munCoords}");
 }
-pass('Database 3NF Schema, Permits Table & 18 Antique Municipality Coordinates');
+pass("Database 3NF Schema, Room Images ({$roomImageCount} photos), Permits & 18 Antique Municipality Coordinates");
 
 // Helper for HTTP checks
 function http_call(string $url, ?array $post = null, array $headers = [], ?string $cookieFile = null, bool $follow = true): array
@@ -159,6 +163,62 @@ if (!str_contains($sacBody, 'Nearest') || !str_contains($sacBody, 'min walk')) {
 if (!str_contains($sibBody, 'University of Antique') || (!str_contains($sibBody, 'Sibalom Scholars Boarding House') && !str_contains($sibBody, 'Villanueva Corner Apartments'))) {
     fail('Nearest Haversine Gate (UA Sibalom)', 'Missing Sibalom listings on UA Sibalom selection');
 }
-pass('Location-First Discovery & Nearest Haversine Sorting Gates');
+[, , $tibBody] = http_call($base . 'index.php?place=ua_tibiao');
+if (!str_contains($tibBody, 'data-nearby-map') || !str_contains($tibBody, 'data-map-pin') || !str_contains($tibBody, 'Tibiao')) {
+    fail('Nearby Map & Tibiao Discovery Gate', 'Missing interactive nearby map or Tibiao accommodations on UA Tibiao selection');
+}
+pass('Location-First Discovery, Nearby Map & Nearest Haversine Sorting Gates');
+
+// 8. Antique Background Photography & Property Room Photos + Nearby Accommodations Gate
+foreach (['assets/images/antique-bg-boarding.jpg', 'assets/images/antique-bg-apartment.jpg'] as $bgRel) {
+    if (!is_file($root . '/' . $bgRel)) {
+        fail('Antique Background Asset Gate', "Missing background image: {$bgRel}");
+    }
+}
+$cssContent = (string) file_get_contents($root . '/assets/css/style.css');
+if (!str_contains($cssContent, 'antique-bg-boarding.jpg') || !str_contains($cssContent, 'antique-bg-apartment.jpg')) {
+    fail('Antique Background CSS Gate', 'style.css does not wire up Antique boarding house & apartment background photography');
+}
+[$propCode, , $propBody] = http_call($base . 'property.php?id=1');
+if ($propCode !== 200 || !str_contains($propBody, 'data-room-photo=') || !str_contains($propBody, 'id="nearby-accommodations"') || !str_contains($propBody, 'Nearby Boarding Houses &amp; Apartments')) {
+    fail('Property Room Gallery & Nearby Gate', 'Property detail page missing per-room photos or Nearby Boarding Houses & Apartments section');
+}
+pass('Antique Background Assets, Per-Room Photo Gallery & Nearby Accommodations Gates');
+
+// 9. Authenticated Landlord Room Photos & Tenant Billing/Lease Workspace Gate
+[$roomUnauthCode] = http_call($base . 'actions/room_save.php', ['operation' => 'save'], [], null, false);
+[$payUnauthCode] = http_call($base . 'actions/payment_action.php', ['operation' => 'record_payment'], [], null, false);
+if (!in_array($roomUnauthCode, [303, 403], true) || !in_array($payUnauthCode, [303, 403], true)) {
+    fail('Landlord Mutation Auth Gate', "Expected 303/403 on unauthenticated room/payment POST, got {$roomUnauthCode}/{$payUnauthCode}");
+}
+$cookieFile = tempnam(sys_get_temp_dir(), 'dayon_qa_');
+[, , $loginHtml] = http_call($base . 'login.php', null, [], $cookieFile);
+if (!preg_match('/name="csrf_token"\s+value="([^"]+)"/', $loginHtml, $m)) {
+    @unlink($cookieFile);
+    fail('Landlord Login CSRF Gate', 'Could not extract CSRF token from login.php');
+}
+http_call($base . 'actions/auth_login.php', [
+    'csrf_token' => $m[1],
+    'email' => 'owner@dayon.test',
+    'password' => 'DayonDemo2026!',
+], [], $cookieFile);
+[$roomsCode, , $roomsHtml] = http_call($base . 'landlord/rooms.php?edit=1', null, [], $cookieFile);
+[$leasesCode, , $leasesHtml] = http_call($base . 'landlord/leases.php', null, [], $cookieFile);
+[$billingCode, , $billingHtml] = http_call($base . 'landlord/billing.php', null, [], $cookieFile);
+@unlink($cookieFile);
+if ($roomsCode !== 200 || !str_contains($roomsHtml, 'name="room_photos[]"') || !str_contains($roomsHtml, 'id="room-gallery"')) {
+    fail('Landlord Room Photo Upload Gate', 'landlord/rooms.php?edit=1 missing multi-photo upload form or room photo gallery manager');
+}
+[$roomMediaCode] = http_call($base . 'media.php?file=rooms/00000000000000000000000000000000.jpg', null, [], null, false);
+if ($roomMediaCode !== 404) {
+    fail('Room Media ACL Negative Gate', "Expected 404 for nonexistent room upload, got {$roomMediaCode}");
+}
+if ($leasesCode !== 200 || !str_contains($leasesHtml, 'Tenant &amp; Lease Register') || !str_contains($leasesHtml, 'Monthly Rent Roll')) {
+    fail('Landlord Tenant Management Gate', 'landlord/leases.php missing Tenant & Lease Register or Rent Roll summary');
+}
+if ($billingCode !== 200 || !str_contains($billingHtml, 'Tenant Billing &amp; Payments') || !str_contains($billingHtml, 'Shared Utility Bill Splitter')) {
+    fail('Landlord Billing Gate', 'landlord/billing.php missing Tenant Billing & Payments or Utility Splitter');
+}
+pass('Authenticated Landlord Room Photos, Tenant Leases & Billing Workspace Gate');
 
 echo "\nALL {$passed} VERIFICATION GATES PASSED SUCCESSFULLY!\n";

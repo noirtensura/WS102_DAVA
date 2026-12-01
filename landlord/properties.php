@@ -177,6 +177,18 @@ require __DIR__ . '/../includes/portal_header.php';
                 </label>
                 <label class="form-field">Bed / tenant capacity <input type="number" name="initial_max_capacity" min="1" max="255" placeholder="e.g. 2"></label>
                 <label class="form-field">Monthly rate per bed / unit (₱) <input type="number" name="initial_monthly_rate" min="0.01" step="0.01" max="99999999.99" placeholder="e.g. 2500"></label>
+                <label class="form-field span-2">Room description (optional) <input name="initial_room_description" maxlength="500" placeholder="e.g. Bright corner room with study desk, electric fan, and own cabinet"></label>
+                <div class="span-2">
+                    <div class="upload-dropzone" data-multi-dropzone>
+                        <input id="initial-room-photos-input" type="file" name="initial_room_photos[]" accept="image/jpeg,image/png,image/webp" multiple data-multi-photo-input>
+                        <label for="initial-room-photos-input" class="dropzone-label">
+                            <?= icon('image') ?>
+                            <strong>Add photos of this room (optional)</strong>
+                            <span>Upload up to 8 pictures showing the beds, study desk, comfort room, or window (JPG, PNG, or WebP, max 5 MB each).</span>
+                        </label>
+                        <div class="photo-preview-grid" data-multi-photo-preview hidden></div>
+                    </div>
+                </div>
             </div>
         </details>
         <?php endif; ?>

@@ -81,8 +81,42 @@ const finderResults = document.querySelector('[data-finder-results]');
 if (finderForm && finderResults && window.fetch && window.AbortController) {
     const status = document.getElementById('finder-status');
     const filterMenu = finderForm.querySelector('.filter-menu');
+    const filterScrim = document.querySelector('[data-filter-scrim]');
+    const closeFilterSheetBtn = finderForm.querySelector('[data-close-filter-sheet]');
     let latestRequest;
     let searchTimer;
+    let activeViewMode = 'split';
+
+    function syncFilterSheet() {
+        const open = Boolean(filterMenu?.open);
+        if (filterScrim) filterScrim.hidden = !open;
+        document.body.classList.toggle('has-sheet-open', open);
+    }
+
+    function applyViewMode(mode) {
+        activeViewMode = ['split', 'list', 'map'].includes(mode) ? mode : 'split';
+        finderResults.dataset.viewMode = activeViewMode;
+        const mapPanel = finderResults.querySelector('[data-nearby-map]');
+        if (mapPanel) {
+            if (activeViewMode === 'map' || activeViewMode === 'split') mapPanel.open = true;
+        }
+        finderResults.querySelectorAll('[data-view-toggle]').forEach((btn) => {
+            const isCurrent = btn.dataset.viewToggle === activeViewMode;
+            btn.classList.toggle('is-active', isCurrent);
+            btn.setAttribute('aria-pressed', String(isCurrent));
+        });
+    }
+
+    filterMenu?.addEventListener('toggle', syncFilterSheet);
+    filterScrim?.addEventListener('click', () => {
+        if (filterMenu) filterMenu.open = false;
+    });
+    closeFilterSheetBtn?.addEventListener('click', () => {
+        if (filterMenu) {
+            filterMenu.open = false;
+            filterMenu.querySelector('summary')?.focus();
+        }
+    });
 
     function locationForFilters() {
         const url = new URL(finderForm.action);
@@ -130,6 +164,7 @@ if (finderForm && finderResults && window.fetch && window.AbortController) {
 
             const restoreSortFocus = document.activeElement?.matches('[data-finder-sort]');
             finderResults.innerHTML = content;
+            applyViewMode(activeViewMode);
             if (status) status.textContent = finderResults.querySelector('[data-finder-count]')?.textContent.trim() ?? '';
             if (updateHistory && url.href !== location.href) history.pushState(null, '', url);
             if (restoreSortFocus) finderResults.querySelector('[data-finder-sort]')?.focus({ preventScroll: true });
@@ -162,6 +197,14 @@ if (finderForm && finderResults && window.fetch && window.AbortController) {
         if (event.target.matches('[data-finder-sort], [data-quick-filter]')) refreshFinder();
     });
     document.addEventListener('click', (event) => {
+        const viewBtn = event.target.closest('[data-view-toggle]');
+        if (viewBtn) {
+            applyViewMode(viewBtn.dataset.viewToggle);
+            if (viewBtn.dataset.viewToggle === 'map') {
+                finderResults.querySelector('[data-nearby-map]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+            return;
+        }
         if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         const clearRefine = event.target.closest('[data-clear-refine]');
         if (clearRefine) {
@@ -182,3 +225,43 @@ if (finderForm && finderResults && window.fetch && window.AbortController) {
         refreshFinder({ updateHistory: false });
     });
 }
+
+// 3. Interactive Nearby Accommodations Map Pin Selection (works across AJAX fragment reloads)
+document.addEventListener('click', (event) => {
+    const pin = event.target.closest('[data-map-pin]');
+    if (!pin) return;
+    const mapRoot = pin.closest('[data-nearby-map]');
+    if (!mapRoot) return;
+
+    mapRoot.querySelectorAll('[data-map-pin]').forEach((btn) => {
+        const active = btn === pin;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+    });
+
+    const preview = mapRoot.querySelector('[data-map-preview]');
+    if (!preview) return;
+    const setText = (sel, val) => {
+        const el = preview.querySelector(sel);
+        if (el) el.textContent = val || '';
+    };
+    setText('[data-preview-name]', pin.dataset.pinName);
+    setText('[data-preview-type]', pin.dataset.pinType);
+    setText('[data-preview-area]', pin.dataset.pinArea);
+    setText('[data-preview-avail]', pin.dataset.pinAvail);
+    setText('[data-preview-rate]', pin.dataset.pinRate);
+    const distWrap = preview.querySelector('[data-preview-distance] span');
+    if (distWrap) distWrap.textContent = pin.dataset.pinDistance || '';
+    const link = preview.querySelector('[data-preview-link]');
+    if (link && pin.dataset.pinUrl) link.href = pin.dataset.pinUrl;
+    const img = preview.querySelector('[data-preview-img]');
+    if (img) {
+        if (pin.dataset.pinImage) {
+            img.src = pin.dataset.pinImage;
+            img.alt = pin.dataset.pinName || '';
+            img.hidden = false;
+        } else {
+            img.hidden = true;
+        }
+    }
+});

@@ -5,7 +5,9 @@ require __DIR__ . '/includes/finder.php';
 
 $id = positive_int($_GET['id'] ?? null);
 $property = $id ? row(
-    "SELECT p.*, b.barangay_name, m.municipality_name, m.province_name,
+    "SELECT p.*, b.barangay_name, m.municipality_id, m.municipality_name, m.province_name,
+            COALESCE(p.latitude, b.latitude, m.latitude) AS effective_lat,
+            COALESCE(p.longitude, b.longitude, m.longitude) AS effective_lng,
             CONCAT(owner.first_name, ' ', owner.last_name) AS owner_name,
             lp.verification_status AS landlord_verification_status,
             (" . PUBLIC_APPROVAL . ") AS is_approved
@@ -29,6 +31,8 @@ $rooms = rows(
      ORDER BY (available_beds > 0) DESC, monthly_rate_per_bed, room_id',
     [$id]
 );
+$roomPhotosByRoom = room_images_map(array_column($rooms, 'room_id'));
+$hasAnyRoomPhotos = (bool) array_filter($roomPhotosByRoom);
 $roomsById = array_column($rooms, null, 'room_id');
 $selectedRoom = $roomsById[positive_int($_GET['room'] ?? null)] ?? ($rooms[0] ?? null);
 $open = (int) ($selectedRoom['available_beds'] ?? 0);
@@ -127,6 +131,12 @@ $student = ($user['role_name'] ?? '') === 'student';
 $canRequest = $isPublic && $student && !active_lease((int) $user['user_id']);
 $favorite = $student && isset(favorites_for($user)[$id]);
 $coordinates = $property['latitude'] !== null && $property['longitude'] !== null;
+$effLat = $property['effective_lat'] !== null ? (float) $property['effective_lat'] : null;
+$effLng = $property['effective_lng'] !== null ? (float) $property['effective_lng'] : null;
+$nearbyAccommodations = find_nearby_to_property($id, $effLat, $effLng, 4);
+$nearbySearchHref = ($effLat !== null && $effLng !== null)
+    ? 'index.php?lat=' . rawurlencode((string) $effLat) . '&lng=' . rawurlencode((string) $effLng) . '&radius=2000#listings'
+    : 'index.php?municipality=' . (int) $property['municipality_id'] . '#listings';
 $mapQuery = trim(($property['street_address'] ? $property['street_address'] . ', ' : '') . $property['barangay_name'] . ', ' . $place . ', Philippines');
 $mapUrl = $coordinates
     ? 'https://www.openstreetmap.org/?mlat=' . rawurlencode((string) $property['latitude']) . '&mlon=' . rawurlencode((string) $property['longitude'])
@@ -134,7 +144,7 @@ $mapUrl = $coordinates
 
 $pageTitle = $property['property_name'];
 $isPropertyPage = true;
-$pageScripts = $photos ? ['assets/js/property.js'] : [];
+$pageScripts = ($photos || $hasAnyRoomPhotos) ? ['assets/js/property.js'] : [];
 require __DIR__ . '/includes/header.php';
 ?>
 <main id="main" class="container property-main">
@@ -178,12 +188,12 @@ require __DIR__ . '/includes/header.php';
                         <span><?= icon('users') ?> <?= e(GENDER_POLICIES[$property['gender_policy']] ?? $property['gender_policy']) ?></span>
                     <?php endif; ?>
                     <?php if (!empty($property['no_curfew'])): ?>
-                        <span><?= icon('clock') ?> No Curfew</span>
+                        <span class="rule-chip"><?= icon('clock') ?> No Curfew</span>
                     <?php elseif (!empty($property['curfew_time'])): ?>
-                        <span><?= icon('clock') ?> Curfew <?= e(date('g:i A', strtotime($property['curfew_time']))) ?></span>
+                        <span class="rule-chip"><?= icon('clock') ?> Curfew <?= e(date('g:i A', strtotime($property['curfew_time']))) ?></span>
                     <?php endif; ?>
                     <?php if ($property['distance_to_campus_m'] !== null): ?>
-                        <span><?= icon('map') ?> <?= e(campus_distance((int) $property['distance_to_campus_m'])) ?> to <?= e($property['nearest_school'] ?: DAYON_CAMPUS) ?></span>
+                        <span class="num-tabular"><?= icon('map') ?> <?= e(campus_distance((int) $property['distance_to_campus_m'])) ?> to <?= e($property['nearest_school'] ?: DAYON_CAMPUS) ?></span>
                     <?php endif; ?>
                 </p>
             </header>
@@ -267,24 +277,64 @@ require __DIR__ . '/includes/header.php';
                 <?php else: ?>
                     <div class="room-list">
                         <?php foreach ($rooms as $room):
+                            $roomId = (int) $room['room_id'];
                             $beds = (int) $room['available_beds'];
-                            $picked = $selectedRoom && (int) $selectedRoom['room_id'] === (int) $room['room_id'];
-                            $roomLink = 'property.php?id=' . $id . '&room=' . $room['room_id'] . '#booking';
+                            $picked = $selectedRoom && (int) $selectedRoom['room_id'] === $roomId;
+                            $roomLink = 'property.php?id=' . $id . '&room=' . $roomId . '#booking';
+                            $rPhotos = $roomPhotosByRoom[$roomId] ?? [];
+                            $rCover = $rPhotos[0]['image_path'] ?? ($photos[0]['image_path'] ?? null);
+                            $roomGalleryKey = 'room-' . $roomId;
+                            $roomGalleryTitle = 'Room ' . $room['room_number'] . ' photos';
                         ?>
                             <article class="room-card<?= $picked ? ' is-selected' : '' ?>">
-                                <div class="room-thumb" aria-hidden="true">
-                                    <?php if ($photos): ?>
-                                        <img src="<?= e(media_url($photos[0]['image_path'])) ?>" alt="" loading="lazy">
-                                    <?php else: ?><span class="image-placeholder"><?= icon('bed') ?></span><?php endif; ?>
+                                <div class="room-thumb">
+                                    <?php if ($rPhotos): ?>
+                                        <a href="<?= e(media_url($rPhotos[0]['image_path'])) ?>"
+                                           data-room-photo="<?= e($roomGalleryKey) ?>"
+                                           data-gallery-title="<?= e($roomGalleryTitle) ?>"
+                                           data-caption="<?= e($rPhotos[0]['caption'] ?? ('Room ' . $room['room_number'])) ?>"
+                                           aria-label="Inspect <?= count($rPhotos) ?> <?= count($rPhotos) === 1 ? 'photo' : 'photos' ?> of Room <?= e($room['room_number']) ?>">
+                                            <img src="<?= e(media_url($rPhotos[0]['image_path'])) ?>" alt="<?= e($rPhotos[0]['caption'] ?: ('Room ' . $room['room_number'])) ?>" loading="lazy">
+                                            <span class="room-thumb-count"><?= icon('image') ?> <?= count($rPhotos) ?></span>
+                                        </a>
+                                    <?php elseif ($rCover): ?>
+                                        <img src="<?= e(media_url($rCover)) ?>" alt="" loading="lazy">
+                                    <?php else: ?><span class="image-placeholder" aria-hidden="true"><?= icon('bed') ?></span><?php endif; ?>
                                 </div>
-                                <div>
+                                <div class="room-card-body">
                                     <h3>Room <?= e($room['room_number']) ?> <span class="muted" style="font-weight:500;">· <?= e(ROOM_TYPES[$room['room_type']] ?? ucfirst($room['room_type'])) ?></span></h3>
                                     <div class="room-chips">
                                         <span class="vacancy-chip<?= availability_class($beds, (int) $room['max_capacity']) ?>"><?= e(availability_label($beds, (int) $room['max_capacity'])) ?></span>
                                         <span class="floor-chip">Floor <?= (int) $room['floor_number'] ?></span>
                                     </div>
-                                    <?php if (!empty($roomAmenities[$room['room_id']])): ?>
-                                        <p class="room-amenities"><?= e(implode(' · ', $roomAmenities[$room['room_id']])) ?></p>
+                                    <?php if (!empty($room['description'])): ?>
+                                        <p class="room-desc"><?= e($room['description']) ?></p>
+                                    <?php endif; ?>
+                                    <?php if (!empty($roomAmenities[$roomId])): ?>
+                                        <p class="room-amenities"><?= e(implode(' · ', $roomAmenities[$roomId])) ?></p>
+                                    <?php endif; ?>
+                                    <?php if (count($rPhotos) > 1): ?>
+                                        <div class="room-photo-strip" role="group" aria-label="More photos of Room <?= e($room['room_number']) ?>">
+                                            <?php foreach (array_slice($rPhotos, 1, 3) as $rIdx => $rPhoto): ?>
+                                                <a href="<?= e(media_url($rPhoto['image_path'])) ?>"
+                                                   data-room-photo="<?= e($roomGalleryKey) ?>"
+                                                   data-gallery-title="<?= e($roomGalleryTitle) ?>"
+                                                   data-caption="<?= e($rPhoto['caption'] ?? ('Room ' . $room['room_number'] . ', photo ' . ($rIdx + 2))) ?>">
+                                                    <img src="<?= e(media_url($rPhoto['image_path'])) ?>" alt="<?= e($rPhoto['caption'] ?: ('Room ' . $room['room_number'] . ', photo ' . ($rIdx + 2))) ?>" loading="lazy">
+                                                </a>
+                                            <?php endforeach; ?>
+                                            <?php foreach (array_slice($rPhotos, 4) as $rIdx => $rPhoto): ?>
+                                                <a hidden href="<?= e(media_url($rPhoto['image_path'])) ?>"
+                                                   data-room-photo="<?= e($roomGalleryKey) ?>"
+                                                   data-gallery-title="<?= e($roomGalleryTitle) ?>"
+                                                   data-caption="<?= e($rPhoto['caption'] ?? ('Room ' . $room['room_number'] . ', photo ' . ($rIdx + 5))) ?>">
+                                                    <img src="<?= e(media_url($rPhoto['image_path'])) ?>" alt="<?= e($rPhoto['caption'] ?: ('Room ' . $room['room_number'])) ?>" loading="lazy">
+                                                </a>
+                                            <?php endforeach; ?>
+                                            <button type="button" class="room-photos-trigger" data-open-room-gallery="<?= e($roomGalleryKey) ?>">
+                                                <?= icon('image') ?> All <?= count($rPhotos) ?>
+                                            </button>
+                                        </div>
                                     <?php endif; ?>
                                     <div class="room-rate">
                                         <span><strong><?= e(display_price($room['monthly_rate_per_bed'])) ?></strong> / bed / mo</span>
@@ -370,8 +420,51 @@ require __DIR__ . '/includes/header.php';
                 <?php endif; ?>
                 <div class="actions">
                     <a class="button small secondary" target="_blank" rel="noopener" href="<?= e($mapUrl) ?>"><?= icon('map') ?> Open in OpenStreetMap <?= icon('external') ?></a>
+                    <a class="button small secondary" href="<?= e(url($nearbySearchHref)) ?>"><?= icon('pin') ?> Find more nearby this area <?= icon('arrow') ?></a>
                 </div>
             </section>
+
+            <?php if ($nearbyAccommodations): ?>
+                <section class="property-section property-info" id="nearby-accommodations" aria-labelledby="nearby-accommodations-title">
+                    <div class="section-head">
+                        <div>
+                            <h2 id="nearby-accommodations-title">Nearby Boarding Houses &amp; Apartments</h2>
+                            <p class="muted">Closest verified accommodations near <?= e($property['property_name']) ?> in <?= e($property['municipality_name']) ?> and Antique.</p>
+                        </div>
+                        <a class="button small secondary" href="<?= e(url($nearbySearchHref)) ?>">See all nearby <?= icon('arrow') ?></a>
+                    </div>
+                    <div class="nearby-listings-grid">
+                        <?php foreach ($nearbyAccommodations as $near):
+                            $nearId = (int) $near['property_id'];
+                            $nearDist = $near['distance_m'] !== null ? (int) $near['distance_m'] : null;
+                            $nearBeds = (int) $near['beds_available'];
+                            $nearCap = (int) $near['bed_capacity'];
+                        ?>
+                            <article class="nearby-mini-card">
+                                <a class="nearby-mini-thumb" href="<?= e(url('property.php?id=' . $nearId)) ?>" aria-label="View <?= e($near['property_name']) ?>">
+                                    <?php if ($near['image_path']): ?>
+                                        <img src="<?= e(media_url($near['image_path'])) ?>" alt="<?= e($near['property_name']) ?>" loading="lazy">
+                                    <?php else: ?>
+                                        <span class="image-placeholder"><?= icon('building') ?></span>
+                                    <?php endif; ?>
+                                    <span class="type-chip"><?= e(property_type_label($near['property_type'] ?? 'boarding_house')) ?></span>
+                                </a>
+                                <div class="nearby-mini-body">
+                                    <h3><a href="<?= e(url('property.php?id=' . $nearId)) ?>"><?= e($near['property_name']) ?></a></h3>
+                                    <?php if ($nearDist !== null): ?>
+                                        <p class="nearest-distance-pill"><?= icon('pin') ?> <strong><?= e(campus_distance($nearDist)) ?></strong> <span>away · <?= e(walk_or_ride_label($nearDist)) ?></span></p>
+                                    <?php endif; ?>
+                                    <p class="muted nearby-mini-loc"><?= e($near['barangay_name'] . ', ' . $near['municipality_name']) ?></p>
+                                    <div class="nearby-mini-foot">
+                                        <span><?= $near['from_rate'] !== null ? 'From <strong>' . e(display_price($near['from_rate'])) . '</strong>/mo' : 'Inquire' ?></span>
+                                        <span class="vacancy-chip<?= availability_class($nearBeds, $nearCap) ?>"><?= e(availability_label($nearBeds, $nearCap)) ?></span>
+                                    </div>
+                                </div>
+                            </article>
+                        <?php endforeach; ?>
+                    </div>
+                </section>
+            <?php endif; ?>
         </div>
 
         <aside class="property-aside" aria-label="Booking, bookmarks and landlord contact">
@@ -473,17 +566,19 @@ require __DIR__ . '/includes/header.php';
         </aside>
     </div>
 
-    <?php if ($photos): ?>
+    <?php if ($photos || $hasAnyRoomPhotos):
+        $firstDialogPhoto = $photos[0]['image_path'] ?? (array_values(array_filter($roomPhotosByRoom))[0][0]['image_path'] ?? '');
+    ?>
         <dialog class="gallery-dialog" id="property-gallery-view" aria-labelledby="gallery-view-title">
             <div class="gallery-dialog-top">
-                <h2 id="gallery-view-title"><?= e($property['property_name']) ?> photos</h2>
+                <h2 id="gallery-view-title" data-gallery-heading><?= e($property['property_name']) ?> photos</h2>
                 <form method="dialog"><button type="submit" class="button icon-button secondary" aria-label="Close gallery" autofocus><?= icon('close') ?></button></form>
             </div>
-            <img src="<?= e(media_url($photos[0]['image_path'])) ?>" alt="<?= e($property['property_name']) ?>, photo 1" data-gallery-preview>
+            <img src="<?= e(media_url($firstDialogPhoto)) ?>" alt="<?= e($property['property_name']) ?>, photo 1" data-gallery-preview>
             <div class="gallery-dialog-controls">
-                <?php if (count($photos) > 1): ?><button type="button" class="button small secondary" data-gallery-step="-1"><?= icon('arrow-left') ?> Previous</button><?php endif; ?>
+                <button type="button" class="button small secondary" data-gallery-step="-1"><?= icon('arrow-left') ?> Previous</button>
                 <p data-gallery-caption role="status"></p>
-                <?php if (count($photos) > 1): ?><button type="button" class="button small secondary" data-gallery-step="1">Next <?= icon('arrow') ?></button><?php endif; ?>
+                <button type="button" class="button small secondary" data-gallery-step="1">Next <?= icon('arrow') ?></button>
             </div>
         </dialog>
     <?php endif; ?>

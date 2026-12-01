@@ -19,6 +19,20 @@ $allowed = match ($folder) {
            AND u.account_status = 'active') OR p.landlord_id = ? OR ? = 'admin') LIMIT 1",
         [$name, $id, $role]
     ),
+    'rooms' => (bool) scalar(
+        "SELECT 1 FROM room_images ri JOIN rooms r USING (room_id) JOIN properties p USING (property_id)
+         JOIN landlord_profiles lp USING (landlord_id) JOIN users u ON u.user_id = lp.landlord_id
+         WHERE ri.image_path = ? AND ((p.approval_status = 'approved' AND lp.verification_status = 'verified'
+           AND u.account_status = 'active') OR p.landlord_id = ? OR ? = 'admin') LIMIT 1",
+        [$name, $id, $role]
+    ),
+    'rooms' => (bool) scalar(
+        "SELECT 1 FROM room_images ri JOIN rooms r USING (room_id) JOIN properties p USING (property_id)
+         JOIN landlord_profiles lp USING (landlord_id) JOIN users u ON u.user_id = lp.landlord_id
+         WHERE ri.image_path = ? AND ((p.approval_status = 'approved' AND lp.verification_status = 'verified'
+           AND u.account_status = 'active') OR p.landlord_id = ? OR ? = 'admin') LIMIT 1",
+        [$name, $id, $role]
+    ),
     'verifications' => (bool) scalar(
         "SELECT 1 FROM landlord_profiles WHERE (government_id_path = ? OR business_permit_path = ?)
          AND (landlord_id = ? OR ? = 'admin') LIMIT 1",

@@ -134,13 +134,30 @@ require __DIR__ . '/includes/header.php';
                 <div class="location-card-head">
                     <div>
                         <h2>Choose a location</h2>
-                        <p class="muted">Pick a campus or select a municipality and barangay.</p>
+                        <p class="muted">Search by town, barangay, school, or pick a nearby Antique campus or use GPS.</p>
                     </div>
                     <button type="button" class="button small secondary" data-use-gps>
                         <?= icon('pin') ?> Use my location
                     </button>
                 </div>
                 <p class="gps-status muted" data-gps-status role="status" hidden></p>
+
+                <form method="get" action="<?= e(url('index.php#listings')) ?>" class="location-quick-search" aria-label="Search nearby Antique boarding houses and apartments">
+                    <label class="quick-search-input">
+                        <span class="visually-hidden">Search location, campus, or landmark in Antique</span>
+                        <input type="search" name="q" value="<?= e($filters['q']) ?>" placeholder="Search San Jose, Sibalom, Tibiao, Barangay 8, SAC, UA, or apartment name..." maxlength="100">
+                    </label>
+                    <label class="quick-search-type">
+                        <span class="visually-hidden">Accommodation type</span>
+                        <select name="property_type">
+                            <option value="">Boarding houses &amp; apartments</option>
+                            <?php foreach (PROPERTY_TYPES as $typeKey => $typeLabel): ?>
+                                <option value="<?= e($typeKey) ?>"<?= $filters['property_type'] === $typeKey ? ' selected' : '' ?>><?= e($typeLabel) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </label>
+                    <button type="submit" class="button"><?= icon('search') ?> Search</button>
+                </form>
 
                 <ul class="popular-places-grid" role="list" aria-label="Popular Antique campuses and hubs">
                     <?php foreach (POPULAR_STAY_PLACES as $placeKey => $placeInfo):
@@ -217,7 +234,7 @@ require __DIR__ . '/includes/header.php';
             </section>
         <?php else: ?>
             <!-- STEP 2: REFINE NEAREST RESULTS -->
-            <form id="finder-form" method="get" action="<?= e(url('index.php#listings')) ?>" aria-label="Refine nearest boarding houses and apartments">
+            <form id="finder-form" class="finder-sticky-bar" method="get" action="<?= e(url('index.php#listings')) ?>" aria-label="Refine nearest boarding houses and apartments">
                 <?php if ($filters['place']): ?><input type="hidden" name="place" value="<?= e($filters['place']) ?>"><?php endif; ?>
                 <?php if ($filters['municipality']): ?><input type="hidden" name="municipality" value="<?= (int) $filters['municipality'] ?>"><?php endif; ?>
                 <?php if ($filters['barangay']): ?><input type="hidden" name="barangay" value="<?= (int) $filters['barangay'] ?>"><?php endif; ?>
@@ -280,8 +297,13 @@ require __DIR__ . '/includes/header.php';
                     <label class="filter-chip"><input class="visually-hidden" type="checkbox" name="no_curfew" value="1"<?= $filters['no_curfew'] ? ' checked' : '' ?> data-quick-filter><?= icon('check') ?> No curfew</label>
                     <label class="filter-chip" title="Listings with verified Antique local permits on file"><input class="visually-hidden" type="checkbox" name="with_permits" value="1"<?= $filters['with_permits'] ? ' checked' : '' ?> data-quick-filter><?= icon('check') ?> Permits on file</label>
                     <details class="filter-menu">
-                        <summary><?= icon('filter') ?> More amenities</summary>
-                        <div class="advanced-content">
+                        <summary><?= icon('filter') ?> More filters</summary>
+                        <div class="advanced-content" role="dialog" aria-label="Filter by amenities and necessities">
+                            <div class="sheet-handle" aria-hidden="true"></div>
+                            <div class="sheet-header">
+                                <strong>Amenities &amp; inclusions</strong>
+                                <button type="button" class="button small secondary icon-only sheet-close" data-close-filter-sheet aria-label="Close filters"><?= icon('close') ?></button>
+                            </div>
                             <fieldset>
                                 <legend>Amenities &amp; necessities</legend>
                                 <div class="amenities-checks">
@@ -290,14 +312,15 @@ require __DIR__ . '/includes/header.php';
                                     <?php endforeach; ?>
                                 </div>
                             </fieldset>
-                            <div class="actions">
-                                <button type="submit" class="button small">Apply amenities</button>
+                            <div class="actions sheet-actions">
+                                <button type="submit" class="button small">Apply filters</button>
                                 <a class="button small secondary" href="<?= e(url('index.php?browse=all#listings')) ?>" data-clear-filters>Reset all</a>
                             </div>
                         </div>
                     </details>
                 </div>
             </form>
+            <div class="filter-sheet-scrim" data-filter-scrim hidden></div>
 
             <p id="finder-status" class="visually-hidden" role="status"></p>
             <section id="listings" class="listing-section" data-finder-results aria-labelledby="results-title">
@@ -315,18 +338,18 @@ require __DIR__ . '/includes/header.php';
             <div class="how-grid">
                 <article class="how-card">
                     <span class="how-step"><?= icon('pin') ?></span>
-                    <h3>Find housing near a location</h3>
-                    <p>Pick your campus, town, barangay, or GPS location in Antique and immediately see the nearest boarding houses and apartments ranked by distance.</p>
+                    <h3>Search by distance</h3>
+                    <p>Pick a campus, town, barangay, or GPS pin in Antique to sort boarding houses and apartments by walking or riding distance.</p>
                 </article>
                 <article class="how-card">
                     <span class="how-step"><?= icon('bookmark') ?></span>
-                    <h3>Save and compare listings</h3>
-                    <p>Save your favorite houses with personal notes, compare rates, utilities, and amenities side by side, and request a visit or bed hold online.</p>
+                    <h3>Compare rates &amp; inclusions</h3>
+                    <p>Check monthly rent, vacant beds, room photos, curfew rules, and utility billing, then request a visit or bed hold online.</p>
                 </article>
                 <article class="how-card">
                     <span class="how-step"><?= icon('shield') ?></span>
-                    <h3>Check listing and permit details</h3>
-                    <p>Every listing is reviewed by Dayon administrators. Landlords can also display verified optional Antique permits like Barangay Clearance, BFP Fire Safety, or Sanitary Permits.</p>
+                    <h3>Verified listings &amp; permits</h3>
+                    <p>Every property is admin-reviewed, with optional Barangay Clearance, BFP Fire Safety, and Sanitary Permit badges on file.</p>
                 </article>
             </div>
         </div>
@@ -335,8 +358,8 @@ require __DIR__ . '/includes/header.php';
     <section class="container landlord-invite" id="for-landlords">
         <div class="landlord-invite-card">
             <div>
-                <h2>Own a boarding house or apartment in <?= e(DAYON_PROVINCE) ?>?</h2>
-                <p>Create a free landlord account, upload multiple photos, share only the necessities you want to display, and optionally add local Antique permits—business permits are never required to list.</p>
+                <h2>List a boarding house or apartment in <?= e(DAYON_PROVINCE) ?></h2>
+                <p>Post property and room photos, manage tenant leases, split utilities, and verify rent payments in one workspace.</p>
             </div>
             <div class="actions">
                 <?php if (!$user): ?>
