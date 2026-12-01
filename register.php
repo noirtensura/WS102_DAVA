@@ -18,7 +18,10 @@ require __DIR__ . '/includes/document_head.php';
 <a class="skip-link" href="#main">Skip to content</a>
 <main id="main" class="account-layout register-layout">
     <section class="account-illustration">
-        <?php require __DIR__ . '/includes/brand.php'; ?>
+        <div class="account-brand-bar">
+            <?php require __DIR__ . '/includes/brand.php'; ?>
+            <?= theme_toggle_button('theme-toggle-auth') ?>
+        </div>
         <div class="account-story">
             <h2><?= e($role === 'landlord' ? 'List your boarding house or apartment' : 'Find housing near your campus') ?></h2>
             <p><?= $role === 'landlord'

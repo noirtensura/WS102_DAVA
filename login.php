@@ -17,7 +17,10 @@ require __DIR__ . '/includes/document_head.php';
 <a class="skip-link" href="#main">Skip to content</a>
 <main id="main" class="account-layout login-layout">
     <section class="account-illustration">
-        <?php require __DIR__ . '/includes/brand.php'; ?>
+        <div class="account-brand-bar">
+            <?php require __DIR__ . '/includes/brand.php'; ?>
+            <?= theme_toggle_button('theme-toggle-auth') ?>
+        </div>
         <div class="account-story">
             <img class="account-photo" src="<?= e(url('assets/images/san-jose-study.webp')) ?>" width="1200" height="800" alt="A student bedroom with a desk beside a window" fetchpriority="high">
             <h2><?= e($adminMode ? 'Dayon Admin Control Center' : 'Student housing in Antique') ?></h2>

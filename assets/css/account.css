@@ -1,6 +1,7 @@
 .account-layout { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .register-layout { grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); }
 .account-illustration { min-width: 0; display: flex; flex-direction: column; padding: clamp(24px, 3vw, 40px) clamp(24px, 5vw, 64px); background: var(--nav-green); border-inline-end: 1px solid var(--nav-green-line); color: var(--nav-green-ink); }
+.account-brand-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .account-story { width: min(100%, 480px); margin: auto; padding-block: 32px; }
 .account-photo { width: 100%; height: clamp(176px, 21vw, 304px); object-fit: cover; border-radius: var(--radius-inner); box-shadow: var(--clay-shadow); }
 .account-story h2 { font-size: clamp(24px, 2.6vw, 34px); color: var(--ink); }
@@ -14,7 +15,7 @@
 .signup-steps li { display: flex; align-items: center; gap: 12px; color: var(--nav-green-ink); }
 .step-dot { display: grid; flex: 0 0 auto; width: 32px; height: 32px; place-items: center; border-radius: 8px; background: var(--nav-green-deep); color: var(--teal-deep); font-size: .875rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .signup-steps li[aria-current] { font-weight: 600; }
-.signup-steps li[aria-current] .step-dot { background: var(--teal); color: #ffffff; }
+.signup-steps li[aria-current] .step-dot { background: var(--cta-bg); color: var(--cta-ink); }
 .signup-location { display: flex; align-items: flex-start; gap: 12px; padding-top: 12px; border-top: 1px solid var(--nav-green-line); color: var(--nav-green-muted); font-size: .875rem; }
 .signup-location .icon { margin-top: 2px; color: var(--teal); }
 .account-stage { min-width: 0; display: flex; justify-content: center; align-items: center; flex-direction: column; gap: 20px; padding: 32px clamp(24px, 4vw, 56px); background: var(--canvas); }
@@ -28,7 +29,7 @@
 .login-layout .account-form input:not([type=checkbox]), .account-form > .button { min-height: 48px; }
 .password-field { position: relative; display: grid; gap: 4px; min-width: 0; }
 .password-field input:is([type=password], [type=text]) { min-height: 48px; padding-inline-end: 52px; }
-.password-toggle { display: grid; position: absolute; bottom: 2px; inset-inline-end: 2px; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: calc(var(--control-radius) - 2px); color: var(--muted); background: transparent; }
+.password-toggle { display: grid; position: absolute; bottom: 2px; inset-inline-end: 2px; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: calc(var(--control-radius) - 2px); color: var(--secondary); background: transparent; }
 .password-toggle:hover { background: var(--teal-quiet); }
 .login-options { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; }
 .login-options label, .login-help { font-size: .88rem; }

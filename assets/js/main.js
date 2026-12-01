@@ -1,5 +1,68 @@
 'use strict';
 
+(function initThemeToggle() {
+    const STORAGE_KEY = 'dayon-theme';
+    const root = document.documentElement;
+    const mediaQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+    const getSavedTheme = () => {
+        try {
+            const value = window.localStorage.getItem(STORAGE_KEY);
+            return value === 'light' || value === 'dark' ? value : null;
+        } catch (_error) {
+            return null;
+        }
+    };
+
+    const currentTheme = () => (root.dataset.theme === 'dark' ? 'dark' : 'light');
+
+    const applyTheme = (theme) => {
+        const resolved = theme === 'dark' ? 'dark' : 'light';
+        root.dataset.theme = resolved;
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) {
+            meta.setAttribute('content', resolved === 'dark' ? '#091e1b' : '#e2f0eb');
+        }
+        const isDark = resolved === 'dark';
+        document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
+            button.setAttribute('aria-pressed', String(isDark));
+            button.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+            const label = button.querySelector('[data-theme-label]');
+            if (label) {
+                label.textContent = isDark
+                    ? (button.dataset.labelLight || 'Light')
+                    : (button.dataset.labelDark || 'Dark');
+            }
+        });
+    };
+
+    applyTheme(getSavedTheme() || (mediaQuery?.matches ? 'dark' : 'light'));
+
+    document.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-theme-toggle]');
+        if (!button) return;
+        const next = currentTheme() === 'dark' ? 'light' : 'dark';
+        try {
+            window.localStorage.setItem(STORAGE_KEY, next);
+        } catch (_error) {
+            // Storage may be unavailable in private browsing modes.
+        }
+        applyTheme(next);
+    });
+
+    mediaQuery?.addEventListener('change', (event) => {
+        if (!getSavedTheme()) {
+            applyTheme(event.matches ? 'dark' : 'light');
+        }
+    });
+
+    window.addEventListener('storage', (event) => {
+        if (event.key === STORAGE_KEY && (event.newValue === 'light' || event.newValue === 'dark')) {
+            applyTheme(event.newValue);
+        }
+    });
+})();
+
 document.querySelectorAll('[data-navigation]').forEach((menu) => {
     const viewport = matchMedia('(max-width: ' + menu.dataset.navigation + 'px)');
     const sync = () => { menu.open = !viewport.matches; };

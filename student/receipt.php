@@ -46,7 +46,9 @@ $method = ['cash' => 'Cash', 'gcash' => 'GCash', 'bank_transfer' => 'Bank transf
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#e2f0eb">
     <title>Receipt <?= e($receipt['receipt_number']) ?> | Dayon</title>
+    <script src="<?= e(url('assets/js/theme-init.js')) ?>"></script>
     <link rel="stylesheet" href="<?= e(url('assets/css/style.css')) ?>">
     <link rel="stylesheet" href="<?= e(url('student/receipt.css')) ?>">
     <script defer src="<?= e(url('student/receipt.js')) ?>"></script>

@@ -1,0 +1,715 @@
+/* ============================================================================
+   Dayon Pixel-Bevel Clay-Glass Morphism System
+   Designed for Pixelated Display Typography (Pixelify Sans) across
+   Student Portal & Landlord Onboarding / Upload Guide (High-Contrast Light & Dark)
+   ============================================================================ */
+
+:root {
+    --pixel-font: "Pixelify Sans", "Plus Jakarta Sans", system-ui, sans-serif;
+    --pixel-ink: #0f172a;
+    --pixel-border: #0f172a;
+    --pixel-border-soft: rgba(15, 23, 42, 0.34);
+    --pixel-surface: #fffdf8;
+    --pixel-surface-alt: #f4f1e8;
+    --pixel-glass-bg: rgba(255, 250, 238, 0.88);
+    --pixel-glass-border: #0f172a;
+    --pixel-bevel-light: rgba(255, 255, 255, 0.94);
+    --pixel-bevel-dark: rgba(15, 23, 42, 0.16);
+    --pixel-drop: rgba(15, 23, 42, 0.28);
+    --pixel-drop-strong: rgba(15, 23, 42, 0.42);
+    --pixel-cta-bg: #0f6e67;
+    --pixel-cta-hover: #0a524d;
+    --pixel-cta-ink: #ffffff;
+    --pixel-cta-bevel-hi: rgba(255, 255, 255, 0.28);
+    --pixel-cta-bevel-lo: rgba(2, 6, 23, 0.34);
+    --pixel-hero-scrim: linear-gradient(95deg, rgba(255, 245, 228, 0.92) 0%, rgba(255, 245, 228, 0.72) 44%, rgba(15, 23, 42, 0.16) 76%, rgba(15, 23, 42, 0.24) 100%);
+    --pixel-hero-title: #071929;
+    --pixel-hero-sub: #1e293b;
+    --pixel-pill-bg: rgba(15, 23, 42, 0.86);
+    --pixel-pill-ink: #ffffff;
+    --pixel-pill-border: rgba(255, 255, 255, 0.24);
+    --pixel-radius: 10px;
+    --pixel-radius-sm: 6px;
+    --pixel-card-shadow: 4px 4px 0 var(--pixel-drop), inset 2px 2px 0 var(--pixel-bevel-light), inset -2px -2px 0 var(--pixel-bevel-dark);
+    --pixel-card-shadow-hover: 6px 6px 0 var(--pixel-drop-strong), inset 2px 2px 0 var(--pixel-bevel-light), inset -2px -2px 0 var(--pixel-bevel-dark);
+    --pixel-recess-shadow: inset 2px 2px 0 rgba(15, 23, 42, 0.12), inset -2px -2px 0 rgba(255, 255, 255, 0.80);
+    --pixel-btn-shadow: 0 4px 0 var(--pixel-border), inset 2px 2px 0 var(--pixel-cta-bevel-hi), inset -2px -2px 0 var(--pixel-cta-bevel-lo);
+}
+
+:root[data-theme="dark"] {
+    --pixel-ink: #f8fafc;
+    --pixel-border: #5eead4;
+    --pixel-border-soft: rgba(94, 234, 212, 0.38);
+    --pixel-surface: #111b24;
+    --pixel-surface-alt: #0b131b;
+    --pixel-glass-bg: rgba(11, 20, 28, 0.90);
+    --pixel-glass-border: #5eead4;
+    --pixel-bevel-light: rgba(94, 234, 212, 0.20);
+    --pixel-bevel-dark: rgba(0, 0, 0, 0.56);
+    --pixel-drop: rgba(0, 0, 0, 0.64);
+    --pixel-drop-strong: rgba(0, 0, 0, 0.82);
+    --pixel-cta-bg: #2dd4bf;
+    --pixel-cta-hover: #5eead4;
+    --pixel-cta-ink: #021c1a;
+    --pixel-cta-bevel-hi: rgba(255, 255, 255, 0.45);
+    --pixel-cta-bevel-lo: rgba(2, 28, 26, 0.35);
+    --pixel-hero-scrim: linear-gradient(95deg, rgba(7, 13, 20, 0.94) 0%, rgba(7, 13, 20, 0.80) 46%, rgba(7, 13, 20, 0.36) 78%, rgba(7, 13, 20, 0.48) 100%);
+    --pixel-hero-title: #ffffff;
+    --pixel-hero-sub: #e2e8f0;
+    --pixel-pill-bg: rgba(7, 13, 20, 0.90);
+    --pixel-pill-ink: #f8fafc;
+    --pixel-pill-border: rgba(94, 234, 212, 0.45);
+    --pixel-recess-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.54), inset -2px -2px 0 rgba(94, 234, 212, 0.10);
+    --pixel-btn-shadow: 0 4px 0 #021c1a, inset 2px 2px 0 var(--pixel-cta-bevel-hi), inset -2px -2px 0 var(--pixel-cta-bevel-lo);
+}
+
+/* ============================================================================
+   1. Pixel-Art Hero Banner (Student Finder Hero & Landlord Onboarding Hero)
+   ============================================================================ */
+
+.pixel-hero-banner {
+    position: relative;
+    overflow: hidden;
+    border: 2px solid var(--pixel-border);
+    border-radius: var(--pixel-radius);
+    background-color: var(--pixel-surface);
+    background-image: var(--pixel-hero-bg);
+    background-size: cover;
+    background-position: right center;
+    box-shadow: var(--pixel-card-shadow);
+    padding: clamp(20px, 3vw, 32px);
+    min-height: clamp(380px, 40vw, 480px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+    isolation: isolate;
+}
+
+.pixel-hero-banner::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--pixel-hero-scrim);
+}
+
+.pixel-hero-banner.is-student-scene {
+    --pixel-hero-bg: url('../images/pixel-student-scene.jpg');
+}
+
+.pixel-hero-banner.is-landlord-scene {
+    --pixel-hero-bg: url('../images/pixel-landlord-guide.svg');
+}
+
+.pixel-hero-content {
+    max-width: 520px;
+    display: grid;
+    gap: 12px;
+}
+
+.pixel-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    padding: 4px 12px;
+    border: 2px solid var(--pixel-border);
+    border-radius: var(--pixel-radius-sm);
+    background: var(--pixel-surface);
+    color: var(--pixel-hero-title);
+    font-family: var(--pixel-font);
+    font-size: .875rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    box-shadow: 2px 2px 0 var(--pixel-drop);
+}
+
+.pixel-eyebrow .icon {
+    color: var(--teal);
+}
+
+.pixel-hero-banner h1,
+.pixel-hero-banner h2.pixel-hero-title {
+    margin: 0;
+    font-family: var(--pixel-font);
+    font-size: clamp(32px, 4vw, 52px);
+    line-height: 1.02;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    color: var(--pixel-hero-title);
+    text-wrap: balance;
+}
+
+.pixel-hero-subtitle {
+    margin: 0;
+    max-width: 44ch;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--pixel-hero-sub);
+}
+
+/* Frosted Pixel-Bevel Search Window (Matches Reference Image Card) */
+.pixel-finder-card {
+    margin-top: 8px;
+    padding: 16px;
+    border: 2px solid var(--pixel-glass-border);
+    border-radius: var(--pixel-radius);
+    background: var(--pixel-glass-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 5px 5px 0 var(--pixel-drop-strong), inset 2px 2px 0 var(--pixel-bevel-light), inset -2px -2px 0 var(--pixel-bevel-dark);
+    display: grid;
+    gap: 12px;
+}
+
+.pixel-finder-card label {
+    color: var(--ink);
+    font-family: var(--pixel-font);
+    font-size: .9375rem;
+    font-weight: 600;
+    letter-spacing: .01em;
+}
+
+.pixel-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.pixel-input-wrap input {
+    padding-inline-end: 40px;
+}
+
+.pixel-input-icon {
+    position: absolute;
+    inset-inline-end: 12px;
+    color: var(--teal);
+    pointer-events: none;
+    display: inline-flex;
+}
+
+.pixel-finder-card input:not([type=checkbox]):not([type=radio]),
+.pixel-finder-card select {
+    min-height: 44px;
+    border: 2px solid var(--pixel-border);
+    border-radius: var(--pixel-radius-sm);
+    background-color: var(--surface);
+    color: var(--ink);
+    font-weight: 500;
+    box-shadow: var(--pixel-recess-shadow);
+}
+
+.pixel-finder-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.pixel-finder-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: stretch;
+}
+
+.pixel-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 16px;
+    border: 2px solid var(--pixel-border);
+    border-radius: var(--pixel-radius-sm);
+    background: var(--pixel-cta-bg);
+    color: var(--pixel-cta-ink);
+    font-family: var(--pixel-font);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: .02em;
+    line-height: 1.2;
+    text-align: center;
+    box-shadow: var(--pixel-btn-shadow);
+    transition: transform 100ms ease, box-shadow 100ms ease, background-color 140ms ease;
+}
+
+.pixel-btn:hover {
+    background: var(--pixel-cta-hover);
+    transform: translate(-1px, -1px);
+    box-shadow: 0 5px 0 var(--pixel-border), inset 2px 2px 0 var(--pixel-cta-bevel-hi), inset -2px -2px 0 var(--pixel-cta-bevel-lo);
+}
+
+.pixel-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 var(--pixel-border), inset 2px 2px 0 var(--pixel-cta-bevel-lo);
+}
+
+.pixel-btn.secondary {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 4px 0 var(--pixel-border), inset 2px 2px 0 var(--pixel-bevel-light), inset -2px -2px 0 var(--pixel-bevel-dark);
+}
+
+.pixel-btn.secondary:hover {
+    background: var(--teal-quiet);
+    color: var(--teal-deep);
+}
+
+.pixel-quick-campuses {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.pixel-chip-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 4px 12px;
+    border: 2px solid var(--pixel-border);
+    border-radius: var(--pixel-radius-sm);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--pixel-font);
+    font-size: .8125rem;
+    font-weight: 600;
+    box-shadow: 2px 2px 0 var(--pixel-drop);
+    transition: transform 100ms ease, background-color 120ms ease;
+}
+
+.pixel-chip-link:hover {
+    background: var(--teal-quiet);
+    color: var(--teal-deep);
+    transform: translate(-1px, -1px);
+}
+
+.pixel-trust-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    padding-top: 8px;
+}
+
+.pixel-trust-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border: 2px solid var(--pixel-pill-border);
+    border-radius: var(--pixel-radius-sm);
+    background: var(--pixel-pill-bg);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: var(--pixel-pill-ink);
+    font-family: var(--pixel-font);
+    font-size: .875rem;
+    font-weight: 600;
+    letter-spacing: .02em;
+    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.32);
+}
+
+.pixel-trust-pill .icon-amber { color: #fbbf24; }
+.pixel-trust-pill .icon-teal { color: #5eead4; }
+.pixel-trust-pill .icon-emerald { color: #4ade80; }
+
+.pixel-gps-status {
+    margin: 0;
+    font-size: .8125rem;
+    font-weight: 600;
+    color: var(--teal-deep);
+}
+
+/* ============================================================================
+   2. Pixel-Bevel Clay-Glass Morphism Skin for Student Portal & Guide Pages
+   ============================================================================ */
+
+.portal-student .portal-page-heading h1,
+.portal-student .panel h2,
+.portal-student .stat-card strong,
+.pixel-guide-page .portal-page-heading h1,
+.pixel-guide-page .panel h2,
+.pixel-guide-page .stat-card strong,
+.pixel-guide-page h3.pixel-title {
+    font-family: var(--pixel-font);
+    letter-spacing: .01em;
+}
+
+.portal-student .panel,
+.portal-student .stat-card,
+.pixel-guide-page .panel,
+.pixel-guide-page .stat-card {
+    border: 2px solid var(--pixel-border);
+    border-radius: var(--pixel-radius);
+    background: var(--pixel-surface);
+    box-shadow: var(--pixel-card-shadow);
+}
+
+.portal-student .stat-link:hover,
+.pixel-guide-page .stat-link:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: var(--pixel-card-shadow-hover);
+}
+
+.portal-student .portal-sidebar {
+    border-inline-end: 2px solid var(--pixel-border);
+}
+
+.portal-student .portal-menu a[aria-current],
+.pixel-guide-page .portal-menu a[aria-current] {
+    border: 2px solid var(--pixel-border);
+    border-inline-start: 4px solid var(--teal);
+    border-radius: var(--pixel-radius-sm);
+    box-shadow: 2px 2px 0 var(--pixel-drop);
+}
+
+.portal-student .button,
+.pixel-guide-page .button {
+    border: 2px solid var(--pixel-border);
+    border-radius: var(--pixel-radius-sm);
+    font-family: var(--pixel-font);
+    font-weight: 700;
+    letter-spacing: .02em;
+    box-shadow: 0 3px 0 var(--pixel-border), inset 2px 2px 0 var(--pixel-cta-bevel-hi), inset -2px -2px 0 var(--pixel-cta-bevel-lo);
+}
+
+.portal-student .button.secondary,
+.portal-student .button.outline,
+.pixel-guide-page .button.secondary,
+.pixel-guide-page .button.outline {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 3px 0 var(--pixel-border), inset 2px 2px 0 var(--pixel-bevel-light), inset -2px -2px 0 var(--pixel-bevel-dark);
+}
+
+.portal-student .button:active,
+.pixel-guide-page .button:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--pixel-border);
+}
+
+.portal-student .badge,
+.pixel-guide-page .badge {
+    border-width: 2px;
+    border-radius: var(--pixel-radius-sm);
+    font-family: var(--pixel-font);
+    letter-spacing: .02em;
+}
+
+.portal-student .table-wrap,
+.pixel-guide-page .table-wrap {
+    border: 2px solid var(--pixel-border);
+    border-radius: var(--pixel-radius-sm);
+}
+
+.portal-student .portal-main > .pixel-hero-banner + * {
+    margin-top: 24px;
+}
+
+/* ============================================================================
+   3. Dedicated Landlord Onboarding & Upload Guide Components
+   ============================================================================ */
+
+.pixel-guide-progress-card {
+    display: grid;
+    gap: 16px;
+}
+
+.guide-progress-bar-wrap {
+    display: grid;
+    gap: 8px;
+}
+
+.guide-progress-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-family: var(--pixel-font);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.guide-progress-track {
+    height: 16px;
+    border: 2px solid var(--pixel-border);
+    border-radius: var(--pixel-radius-sm);
+    background: var(--surface-subtle);
+    box-shadow: var(--pixel-recess-shadow);
+    overflow: hidden;
+}
+
+.guide-progress-fill {
+    height: 100%;
+    background: repeating-linear-gradient(
+        -45deg,
+        var(--cta-bg),
+        var(--cta-bg) 8px,
+        var(--cta-hover) 8px,
+        var(--cta-hover) 16px
+    );
+    transition: width 240ms ease;
+}
+
+.guide-checklist-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    list-style: none;
+    padding: 0 !important;
+    margin: 0;
+}
+
+.guide-checklist-item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+    padding: 16px;
+    border: 2px solid var(--pixel-border);
+    border-radius: var(--pixel-radius-sm);
+    background: var(--surface);
+    box-shadow: 3px 3px 0 var(--pixel-drop), inset 2px 2px 0 var(--pixel-bevel-light);
+}
+
+.guide-checklist-item.is-done {
+    background: var(--selected-surface);
+    border-color: var(--emerald);
+}
+
+.guide-step-num {
+    display: inline-grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 2px solid var(--pixel-border);
+    border-radius: var(--pixel-radius-sm);
+    background: var(--surface-subtle);
+    color: var(--ink);
+    font-family: var(--pixel-font);
+    font-size: 1rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.guide-checklist-item.is-done .guide-step-num {
+    background: var(--approve-bg);
+    border-color: var(--pixel-border);
+    color: var(--approve-ink);
+}
+
+.guide-checklist-body {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+}
+
+.guide-checklist-body strong {
+    font-family: var(--pixel-font);
+    font-size: 1.0625rem;
+    color: var(--ink);
+}
+
+.guide-checklist-body p {
+    margin: 0;
+    font-size: .875rem;
+    color: var(--secondary);
+}
+
+.guide-checklist-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+/* Interactive Step Modules (Upload & Workflow Playbook) */
+.guide-module-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.guide-tab-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 16px;
+    border: 2px solid var(--pixel-border);
+    border-radius: var(--pixel-radius-sm);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--pixel-font);
+    font-size: .9375rem;
+    font-weight: 700;
+    box-shadow: 3px 3px 0 var(--pixel-drop);
+    transition: transform 100ms ease, background-color 120ms ease;
+}
+
+.guide-tab-btn:hover {
+    background: var(--teal-quiet);
+    color: var(--teal-deep);
+}
+
+.guide-tab-btn[aria-selected="true"] {
+    background: var(--pixel-cta-bg);
+    color: var(--pixel-cta-ink);
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--pixel-drop-strong);
+}
+
+.guide-module-panel {
+    display: grid;
+    gap: 20px;
+}
+
+.guide-module-panel[hidden] {
+    display: none !important;
+}
+
+.guide-steps-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.guide-step-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    border: 2px solid var(--pixel-border);
+    border-radius: var(--pixel-radius-sm);
+    background: var(--surface);
+    box-shadow: 3px 3px 0 var(--pixel-drop), inset 2px 2px 0 var(--pixel-bevel-light);
+}
+
+.guide-step-card h3 {
+    margin: 0 !important;
+    font-family: var(--pixel-font);
+    font-size: 1.0625rem;
+    color: var(--ink);
+}
+
+.guide-step-card p {
+    margin: 0;
+    font-size: .875rem;
+    color: var(--secondary);
+}
+
+.guide-spec-list {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+}
+
+.guide-spec-list > div {
+    padding: 12px;
+    border: 2px solid var(--pixel-border-soft);
+    border-radius: var(--pixel-radius-sm);
+    background: var(--surface-subtle);
+}
+
+.guide-spec-list dt {
+    font-family: var(--pixel-font);
+    font-size: .8125rem;
+    color: var(--muted);
+}
+
+.guide-spec-list dd {
+    margin: 4px 0 0;
+    font-weight: 700;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+}
+
+.guide-tips-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.guide-tip-box {
+    padding: 16px;
+    border: 2px solid var(--pixel-border);
+    border-radius: var(--pixel-radius-sm);
+    background: var(--surface);
+}
+
+.guide-tip-box.is-do {
+    border-color: var(--emerald);
+    background: var(--emerald-soft);
+    color: var(--emerald-ink);
+}
+
+.guide-tip-box.is-avoid {
+    border-color: var(--amber);
+    background: var(--amber-soft);
+    color: var(--amber-ink);
+}
+
+.guide-tip-box h3 {
+    margin: 0 0 8px !important;
+    font-family: var(--pixel-font);
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.guide-tip-box ul {
+    margin: 0;
+    padding-left: 20px;
+    display: grid;
+    gap: 6px;
+    font-size: .875rem;
+}
+
+/* ============================================================================
+   4. Responsive & Mobile Ergonomics (< 640px: 48px Touch Targets)
+   ============================================================================ */
+
+@media (max-width: 980px) {
+    .guide-steps-cards {
+        grid-template-columns: 1fr;
+    }
+    .guide-spec-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .guide-checklist-grid,
+    .guide-tips-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 639px) {
+    .pixel-hero-banner {
+        padding: 16px;
+        min-height: 0;
+        background-position: 75% center;
+    }
+    .pixel-finder-row,
+    .pixel-finder-actions,
+    .guide-spec-list {
+        grid-template-columns: 1fr;
+    }
+    .pixel-btn,
+    .pixel-chip-link,
+    .guide-tab-btn,
+    .pixel-finder-card input:not([type=checkbox]):not([type=radio]),
+    .pixel-finder-card select {
+        min-height: 48px;
+    }
+}

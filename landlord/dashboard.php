@@ -24,6 +24,7 @@ $pageDescription = 'Post boarding houses or apartments, upload photos, manage oc
 $pageActions = static function (): void {
     ?>
     <a class="button" href="<?= e(url('landlord/properties.php?new=1#property-form')) ?>"><?= icon('plus') ?> Post Property</a>
+    <a class="button secondary" href="<?= e(url('landlord/onboarding.php')) ?>"><?= icon('book') ?> Upload &amp; App Guide</a>
     <a class="button secondary" href="<?= e(url('landlord/verification.php')) ?>"><?= icon('shield') ?> Optional Permits</a>
     <?php
 };

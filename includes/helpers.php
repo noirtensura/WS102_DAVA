@@ -89,7 +89,7 @@ function abort_request(int $status, string $message): never
     http_response_code($status);
     header('Content-Type: text/html; charset=UTF-8');
     echo '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">';
-    echo '<title>Dayon</title><link rel="stylesheet" href="' . e(url('assets/css/style.css')) . '">';
+    echo '<title>Dayon</title><script src="' . e(url('assets/js/theme-init.js')) . '"></script><link rel="stylesheet" href="' . e(url('assets/css/style.css')) . '">';
     echo '<main class="container error-page"><h1>' . e($status) . '</h1><p>' . e($message) . '</p>';
     echo '<a class="button" href="' . e(url()) . '">Back to Dayon</a></main></html>';
     exit;
@@ -402,6 +402,20 @@ function icon(string $name, string $class = ''): string
         'layers' => '<path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Zm-9 9 9 4.5 9-4.5M3 16.5 12 21l9-4.5"/>',
         'award' => '<circle cx="12" cy="8" r="5"/><path d="M8.5 12.7 7 22l5-2.5L17 22l-1.5-9.3"/>',
         'external' => '<path d="M14 4h6v6m0-6L10 14M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+        'sun' => '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/>',
+        'moon' => '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>',
+        'book' => '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/>',
+        'camera' => '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3.5"/>',
     ];
     return '<svg class="icon ' . e($class) . '" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' . ($paths[$name] ?? '') . '</svg>';
+}
+
+function theme_toggle_button(string $extraClass = '', string $darkLabel = 'Dark', string $lightLabel = 'Light'): string
+{
+    $classes = trim('theme-toggle ' . $extraClass);
+    return '<button type="button" class="' . e($classes) . '" data-theme-toggle data-label-dark="' . e($darkLabel) . '" data-label-light="' . e($lightLabel) . '" aria-pressed="false" aria-label="Switch to dark mode" title="Toggle high-contrast light and dark mode">'
+        . '<span class="theme-icon-dark" aria-hidden="true">' . icon('moon') . '</span>'
+        . '<span class="theme-icon-light" aria-hidden="true">' . icon('sun') . '</span>'
+        . '<span class="theme-toggle-label" data-theme-label>' . e($darkLabel) . '</span>'
+        . '</button>';
 }

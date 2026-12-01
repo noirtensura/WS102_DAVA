@@ -91,7 +91,20 @@
 @media print {
     @page { margin: 16mm; }
 
-    .receipt-page { background: #fff; }
+    :root, :root[data-theme="dark"] {
+        color-scheme: light;
+        --canvas: #fff;
+        --surface: #fff;
+        --ink: #000;
+        --secondary: #111;
+        --muted: #333;
+        --teal: #0a4d47;
+        --soft-line: #bbb;
+        --emerald-soft: #f0f0f0;
+        --emerald-ink: #000;
+        --emerald-border: #333;
+    }
+    .receipt-page { background: #fff; color: #000; }
     .receipt-layout { width: 100%; margin: 0; }
     .receipt-actions { display: none !important; }
     .receipt-paper { padding: 0; border: 0; border-radius: 0; box-shadow: none; break-inside: avoid; }

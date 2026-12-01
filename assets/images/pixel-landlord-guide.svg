@@ -1,0 +1,192 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" shape-rendering="crispEdges" role="img" aria-label="16-bit pixel art Antique boarding house courtyard and landlord photo upload illustration">
+  <!-- Warm Antique Golden-Hour Sunset Sky Bands -->
+  <rect x="0" y="0" width="320" height="24" fill="#6b9ec2"/>
+  <rect x="0" y="24" width="320" height="20" fill="#88b5cc"/>
+  <rect x="0" y="44" width="320" height="20" fill="#c9b8a0"/>
+  <rect x="0" y="64" width="320" height="22" fill="#efb67d"/>
+  <rect x="0" y="86" width="320" height="24" fill="#f9ca8a"/>
+  <rect x="0" y="110" width="320" height="20" fill="#fce0a8"/>
+
+  <!-- Stepped Pixel Sunset Clouds -->
+  <g fill="#f7a96e">
+    <rect x="24" y="34" width="46" height="6"/><rect x="34" y="28" width="28" height="6"/>
+    <rect x="108" y="46" width="54" height="6"/><rect x="118" y="40" width="32" height="6"/>
+    <rect x="190" y="22" width="48" height="6"/><rect x="200" y="16" width="24" height="6"/>
+  </g>
+  <g fill="#ffdca4">
+    <rect x="28" y="38" width="38" height="4"/><rect x="114" y="50" width="42" height="4"/>
+    <rect x="64" y="70" width="60" height="6"/><rect x="78" y="66" width="34" height="4"/>
+  </g>
+
+  <!-- Distant Layered Antique Mountains -->
+  <g fill="#4f8376">
+    <rect x="0" y="102" width="320" height="32"/>
+    <rect x="12" y="96" width="52" height="6"/><rect x="24" y="90" width="28" height="6"/>
+    <rect x="76" y="92" width="64" height="10"/><rect x="92" y="84" width="34" height="8"/><rect x="102" y="78" width="16" height="6"/>
+    <rect x="150" y="94" width="58" height="8"/><rect x="164" y="88" width="26" height="6"/>
+  </g>
+  <g fill="#38665a">
+    <rect x="0" y="112" width="320" height="26"/>
+    <rect x="44" y="106" width="54" height="6"/><rect x="58" y="100" width="28" height="6"/>
+    <rect x="126" y="104" width="56" height="8"/><rect x="140" y="98" width="28" height="6"/>
+  </g>
+
+  <!-- Provincial Road & Courtyard Ground -->
+  <rect x="0" y="136" width="320" height="12" fill="#c7bba8"/>
+  <rect x="0" y="148" width="320" height="32" fill="#5e6570"/>
+  <rect x="0" y="148" width="320" height="4" fill="#9ea4ad"/>
+  <g fill="#f1d28a">
+    <rect x="16" y="162" width="20" height="4"/><rect x="56" y="162" width="20" height="4"/>
+    <rect x="96" y="162" width="20" height="4"/><rect x="136" y="162" width="20" height="4"/>
+  </g>
+
+  <!-- Background Neighbor House (Center-Right) -->
+  <rect x="146" y="88" width="44" height="52" fill="#d9c6ac"/>
+  <rect x="146" y="88" width="44" height="2" fill="#1e293b"/>
+  <rect x="142" y="80" width="52" height="8" fill="#8b4f3d"/>
+  <rect x="146" y="74" width="44" height="6" fill="#a25f49"/>
+  <rect x="154" y="96" width="12" height="14" fill="#3a6b73"/>
+  <rect x="172" y="96" width="12" height="14" fill="#fbd38d"/>
+  <rect x="156" y="118" width="10" height="22" fill="#6b4a36"/>
+
+  <!-- Main 2-Story Antique Boarding House & Apartment (Right Half) -->
+  <!-- Roof & Overhang -->
+  <rect x="182" y="22" width="138" height="10" fill="#435362"/>
+  <rect x="188" y="14" width="132" height="8" fill="#5a6e7f"/>
+  <rect x="196" y="8" width="124" height="6" fill="#708596"/>
+  <rect x="182" y="32" width="138" height="4" fill="#1e293b"/>
+
+  <!-- Main Concrete Structure -->
+  <rect x="188" y="36" width="132" height="112" fill="#e6dccb"/>
+  <rect x="188" y="36" width="4" height="112" fill="#1e293b"/>
+  <rect x="192" y="36" width="12" height="112" fill="#cfc2ae"/>
+
+  <!-- Floor Slab Divider & Second-Floor Balcony -->
+  <rect x="186" y="86" width="134" height="6" fill="#b4a794"/>
+  <rect x="186" y="92" width="134" height="2" fill="#1e293b"/>
+
+  <!-- Upper Floor Furnished Student Rooms (Warm Lit Interior!) -->
+  <!-- Left Upper Room -->
+  <rect x="206" y="44" width="38" height="36" fill="#2c3e4f"/>
+  <rect x="208" y="46" width="34" height="32" fill="#fde6b4"/>
+  <!-- Pixel Study Desk & Lamp inside Room 1 -->
+  <rect x="212" y="66" width="16" height="4" fill="#8b5a3c"/>
+  <rect x="214" y="70" width="2" height="8" fill="#6b442b"/>
+  <rect x="224" y="70" width="2" height="8" fill="#6b442b"/>
+  <rect x="216" y="58" width="6" height="4" fill="#0f766e"/>
+  <rect x="218" y="62" width="2" height="4" fill="#475569"/>
+  <!-- Pixel Window Frame -->
+  <rect x="224" y="46" width="2" height="32" fill="#475569"/>
+  <rect x="208" y="60" width="34" height="2" fill="#475569"/>
+
+  <!-- Right Upper Room (Bed + Window) -->
+  <rect x="254" y="44" width="54" height="36" fill="#2c3e4f"/>
+  <rect x="256" y="46" width="50" height="32" fill="#ffefc7"/>
+  <!-- Cozy Bed -->
+  <rect x="262" y="64" width="28" height="8" fill="#0f766e"/>
+  <rect x="262" y="60" width="8" height="4" fill="#ffffff"/>
+  <rect x="260" y="70" width="32" height="4" fill="#7c4f33"/>
+  <rect x="260" y="74" width="4" height="4" fill="#5a3824"/>
+  <rect x="288" y="74" width="4" height="4" fill="#5a3824"/>
+  <!-- Wooden Door -->
+  <rect x="294" y="48" width="12" height="30" fill="#8b5a3c"/>
+  <rect x="296" y="62" width="2" height="2" fill="#fbbf24"/>
+
+  <!-- Balcony Railings & Hanging Colorful Shirts -->
+  <rect x="192" y="72" width="128" height="2" fill="#334155"/>
+  <rect x="192" y="82" width="128" height="4" fill="#334155"/>
+  <g fill="#475569">
+    <rect x="200" y="74" width="2" height="8"/><rect x="212" y="74" width="2" height="8"/>
+    <rect x="224" y="74" width="2" height="8"/><rect x="236" y="74" width="2" height="8"/>
+    <rect x="248" y="74" width="2" height="8"/><rect x="260" y="74" width="2" height="8"/>
+    <rect x="272" y="74" width="2" height="8"/><rect x="284" y="74" width="2" height="8"/>
+    <rect x="296" y="74" width="2" height="8"/><rect x="308" y="74" width="2" height="8"/>
+  </g>
+  <!-- Hanging Shirts -->
+  <rect x="244" y="54" width="8" height="10" fill="#ef4444"/>
+  <rect x="254" y="54" width="8" height="10" fill="#3b82f6"/>
+  <rect x="304" y="54" width="8" height="10" fill="#f59e0b"/>
+
+  <!-- Ground Floor Porch, Door & Windows -->
+  <rect x="206" y="102" width="24" height="42" fill="#7c4f33"/>
+  <rect x="208" y="104" width="20" height="38" fill="#9a6442"/>
+  <rect x="224" y="122" width="2" height="4" fill="#fbbf24"/>
+  <!-- Ground Window -->
+  <rect x="242" y="104" width="28" height="22" fill="#2c3e4f"/>
+  <rect x="244" y="106" width="24" height="18" fill="#fde6b4"/>
+  <rect x="255" y="106" width="2" height="18" fill="#475569"/>
+  <!-- Second Ground Window -->
+  <rect x="280" y="104" width="28" height="22" fill="#2c3e4f"/>
+  <rect x="282" y="106" width="24" height="18" fill="#7dd3c8"/>
+  <rect x="293" y="106" width="2" height="18" fill="#475569"/>
+
+  <!-- Potted Tropical Palms & Bougainvillea -->
+  <g>
+    <rect x="194" y="136" width="10" height="10" fill="#b45309"/>
+    <rect x="196" y="126" width="6" height="10" fill="#15803d"/>
+    <rect x="192" y="128" width="4" height="6" fill="#22c55e"/>
+    <rect x="202" y="128" width="4" height="6" fill="#22c55e"/>
+    <rect x="304" y="136" width="10" height="10" fill="#b45309"/>
+    <rect x="306" y="124" width="6" height="12" fill="#15803d"/>
+    <rect x="302" y="126" width="4" height="6" fill="#f43f5e"/>
+    <rect x="310" y="128" width="4" height="4" fill="#f43f5e"/>
+  </g>
+
+  <!-- Friendly Landlord Character Taking Room Photos with Smartphone -->
+  <g>
+    <!-- Shadow -->
+    <rect x="226" y="158" width="18" height="4" fill="#334155"/>
+    <!-- Legs & Shoes -->
+    <rect x="230" y="146" width="4" height="12" fill="#1e3a5f"/>
+    <rect x="236" y="146" width="4" height="12" fill="#1e3a5f"/>
+    <rect x="229" y="156" width="5" height="3" fill="#0f172a"/>
+    <rect x="236" y="156" width="5" height="3" fill="#0f172a"/>
+    <!-- Teal Polo Shirt -->
+    <rect x="228" y="132" width="14" height="14" fill="#0f766e"/>
+    <rect x="233" y="132" width="4" height="4" fill="#5eead4"/>
+    <!-- Arms Holding Smartphone -->
+    <rect x="222" y="134" width="6" height="4" fill="#d99b6c"/>
+    <rect x="242" y="134" width="4" height="8" fill="#d99b6c"/>
+    <!-- Smartphone Camera -->
+    <rect x="218" y="128" width="6" height="10" fill="#0f172a"/>
+    <rect x="219" y="130" width="4" height="6" fill="#5eead4"/>
+    <!-- Camera Flash Sparkle -->
+    <rect x="214" y="126" width="2" height="2" fill="#fef08a"/>
+    <rect x="212" y="130" width="2" height="2" fill="#fef08a"/>
+    <rect x="216" y="122" width="2" height="2" fill="#ffffff"/>
+    <!-- Head & Hair -->
+    <rect x="230" y="120" width="10" height="12" fill="#d99b6c"/>
+    <rect x="229" y="118" width="12" height="5" fill="#1e293b"/>
+    <rect x="232" y="125" width="2" height="2" fill="#0f172a"/>
+    <rect x="236" y="125" width="2" height="2" fill="#0f172a"/>
+  </g>
+
+  <!-- Arriving Student with Backpack at the Gate -->
+  <g>
+    <rect x="264" y="158" width="16" height="4" fill="#334155"/>
+    <rect x="267" y="146" width="4" height="12" fill="#334155"/>
+    <rect x="273" y="146" width="4" height="12" fill="#334155"/>
+    <rect x="266" y="134" width="12" height="12" fill="#f59e0b"/>
+    <rect x="278" y="135" width="4" height="10" fill="#0f766e"/>
+    <rect x="267" y="122" width="10" height="12" fill="#e2a878"/>
+    <rect x="266" y="120" width="12" height="5" fill="#0f172a"/>
+    <rect x="269" y="127" width="2" height="2" fill="#0f172a"/>
+    <rect x="273" y="127" width="2" height="2" fill="#0f172a"/>
+  </g>
+
+  <!-- Floating Pixel Upload & Verified Shield Icons (Pure Visual Badges, Zero Text) -->
+  <g>
+    <!-- Floating Photo Frame Icon -->
+    <rect x="192" y="96" width="12" height="10" fill="#0f172a"/>
+    <rect x="193" y="97" width="10" height="8" fill="#ffffff"/>
+    <rect x="195" y="99" width="2" height="2" fill="#f59e0b"/>
+    <rect x="194" y="102" width="8" height="2" fill="#0f766e"/>
+    <!-- Floating Emerald Verified Check Badge -->
+    <rect x="252" y="92" width="12" height="12" fill="#0f172a"/>
+    <rect x="253" y="93" width="10" height="10" fill="#15803d"/>
+    <rect x="255" y="98" width="2" height="2" fill="#ffffff"/>
+    <rect x="257" y="99" width="2" height="2" fill="#ffffff"/>
+    <rect x="259" y="97" width="2" height="2" fill="#ffffff"/>
+    <rect x="261" y="95" width="2" height="2" fill="#ffffff"/>
+  </g>
+</svg>

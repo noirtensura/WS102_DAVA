@@ -27,7 +27,7 @@ $menus = [
     ],
     'landlord' => [
         ['landlord/dashboard.php', 'Dashboard', 'grid'],
-        ['onboarding.php?role=landlord', 'Getting started', 'info'],
+        ['landlord/onboarding.php', 'Upload & app guide', 'book'],
         ['landlord/properties.php', 'Properties & photos', 'building'],
         ['landlord/rooms.php', 'Rooms & occupancy', 'bed'],
         ['landlord/reservations.php', 'Visit & bed requests', 'calendar'],
@@ -73,6 +73,7 @@ require __DIR__ . '/document_head.php';
                     <?php endforeach; ?>
                 </nav>
                 <div class="portal-sidebar-bottom">
+                    <?= theme_toggle_button('theme-toggle-portal', 'Dark mode', 'Light mode') ?>
                     <?php if ($portalRole !== 'student'): ?>
                         <a class="portal-public-link" href="<?= e(url('index.php')) ?>"><?= icon('arrow-left') ?> Public finder</a>
                     <?php endif; ?>

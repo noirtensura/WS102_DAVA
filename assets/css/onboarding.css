@@ -3,7 +3,7 @@
 }
 
 .onboarding-intro h1 {
-    color: var(--teal);
+    color: var(--teal-deep);
     font-size: clamp(32px, 4vw, 48px);
     letter-spacing: -.02em;
     text-wrap: wrap;
@@ -26,6 +26,7 @@
 .onboarding-tracks .button[aria-current="page"] {
     background: var(--teal-quiet);
     border-color: var(--teal-accent);
+    color: var(--teal-deep);
 }
 
 .onboarding-layout {
@@ -45,7 +46,7 @@
 
 .onboarding-outline h2 {
     margin-bottom: 12px;
-    color: var(--teal);
+    color: var(--teal-deep);
     font-size: .9375rem;
 }
 
@@ -75,13 +76,13 @@
 
 .onboarding-outline a:hover {
     background-color: var(--nav-green-hover);
-    color: var(--teal);
+    color: var(--teal-deep);
 }
 
 .onboarding-outline a[aria-current="step"] {
     border-inline-start-color: var(--teal-accent);
     background-color: var(--nav-green-active);
-    color: var(--teal);
+    color: var(--teal-deep);
     font-weight: 600;
 }
 
@@ -92,13 +93,13 @@
     height: 24px;
     border-radius: 6px;
     background: var(--nav-green-deep);
-    color: var(--teal);
+    color: var(--teal-deep);
     font-variant-numeric: tabular-nums;
 }
 
 .onboarding-outline a[aria-current="step"] .onboarding-step-number {
-    background: var(--teal-accent);
-    color: var(--surface);
+    background: var(--cta-bg);
+    color: var(--cta-ink);
 }
 
 .onboarding-step {
@@ -125,14 +126,14 @@
     border-radius: 8px;
     background: var(--nav-green);
     border: 1px solid var(--nav-green-line);
-    color: var(--teal);
+    color: var(--teal-deep);
     font-size: .75rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
 }
 
 .onboarding-step h2 {
-    color: var(--teal);
+    color: var(--ink);
     font-size: clamp(24px, 3vw, 36px);
     font-weight: 700;
     letter-spacing: -.02em;

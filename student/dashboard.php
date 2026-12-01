@@ -28,6 +28,8 @@ $savedCount = student_bookmark_count($student);
 
 $pageTitle = 'Student overview';
 $pageDescription = $lease ? '' : 'Find, bookmark, and compare boarding houses & apartments across ' . DAYON_PROVINCE . '.';
+$pixelMorphism = true;
+$pageScripts = ['assets/js/student-portal.js'];
 $pageActions = static function () use ($student, $lease): void {
     ?>
     <?php if ($lease): ?><a class="head-icon" href="<?= e(url('student/maintenance.php#advisories-heading')) ?>" aria-label="Property advisories"><?= icon('bell') ?></a><?php endif; ?>
@@ -56,6 +58,76 @@ if ($lease) {
 }
 require __DIR__ . '/../includes/portal_header.php';
 ?>
+
+<section class="pixel-hero-banner is-student-scene" aria-labelledby="student-finder-hero-title">
+    <div class="pixel-hero-content">
+        <span class="pixel-eyebrow"><?= icon('home') ?> Dayon Finder</span>
+        <h2 id="student-finder-hero-title" class="pixel-hero-title">Need a place near campus?</h2>
+        <p class="pixel-hero-subtitle">Scan and find verified boarding houses, apartments, and bedspaces around your school in <?= e(DAYON_PROVINCE) ?>.</p>
+
+        <form method="get" action="<?= e(url('index.php')) ?>" class="pixel-finder-card" data-student-finder-form>
+            <input type="hidden" name="browse" value="all">
+            <input type="hidden" name="lat" value="">
+            <input type="hidden" name="lng" value="">
+            <input type="hidden" name="radius" value="">
+
+            <label>
+                Where are you studying?
+                <span class="pixel-input-wrap">
+                    <input type="search" name="q" maxlength="100" placeholder="e.g., San Jose, Sibalom, SAC, UA..." autocomplete="off">
+                    <span class="pixel-input-icon" aria-hidden="true"><?= icon('search') ?></span>
+                </span>
+            </label>
+
+            <div class="pixel-finder-row">
+                <label>
+                    Room Type
+                    <select name="room_type">
+                        <option value="">All Room Types</option>
+                        <option value="solo">Solo Room</option>
+                        <option value="shared">Shared Room</option>
+                        <option value="studio">Studio</option>
+                    </select>
+                </label>
+                <label>
+                    Gender
+                    <select name="gender">
+                        <option value="">Any Requirement</option>
+                        <option value="all">All Genders (Co-ed)</option>
+                        <option value="female_only">Female Only</option>
+                        <option value="male_only">Male Only</option>
+                    </select>
+                </label>
+            </div>
+
+            <div class="pixel-finder-actions">
+                <button type="submit" class="pixel-btn">
+                    <span>Search Rooms Near Me</span>
+                    <?= icon('search') ?>
+                </button>
+                <button type="button" class="pixel-btn secondary" data-student-gps aria-label="Use my GPS location">
+                    <?= icon('pin') ?>
+                    <span>GPS</span>
+                </button>
+            </div>
+
+            <p class="pixel-gps-status" role="status" aria-live="polite" data-student-gps-status hidden></p>
+
+            <div class="pixel-quick-campuses" aria-label="Quick Antique campus shortcuts">
+                <a class="pixel-chip-link" href="<?= e(url('index.php?place=sac')) ?>"><?= icon('pin') ?> SAC San Jose</a>
+                <a class="pixel-chip-link" href="<?= e(url('index.php?place=ua_sibalom')) ?>"><?= icon('pin') ?> UA Sibalom</a>
+                <a class="pixel-chip-link" href="<?= e(url('index.php?place=ua_hamtic')) ?>"><?= icon('pin') ?> UA Hamtic</a>
+                <a class="pixel-chip-link" href="<?= e(url('index.php?place=ua_tibiao')) ?>"><?= icon('pin') ?> UA Tibiao</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="pixel-trust-strip" aria-label="Platform highlights">
+        <span class="pixel-trust-pill"><?= icon('zap', 'icon-amber') ?> 100% Verified Landlords</span>
+        <span class="pixel-trust-pill"><?= icon('pin', 'icon-teal') ?> Distance-Mapped To Campus</span>
+        <span class="pixel-trust-pill"><?= icon('bed', 'icon-emerald') ?> Live Bed Vacancies</span>
+    </div>
+</section>
 
 <?php if ($lease): ?>
     <div class="dashboard-pair">

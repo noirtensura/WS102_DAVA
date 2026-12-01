@@ -27,6 +27,7 @@ require __DIR__ . '/document_head.php';
             </nav>
         </details>
         <div class="nav-account">
+            <?= theme_toggle_button('theme-toggle-nav') ?>
             <?php if ($user): ?>
                 <a class="button button-nav" href="<?= e(url(dashboard_path($user['role_name']))) ?>">
                     <?= e(ucfirst($user['role_name'])) ?> Portal <?= icon('arrow') ?>
