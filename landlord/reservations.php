@@ -30,7 +30,18 @@ require __DIR__ . '/../includes/portal_header.php';
                     <?php if ($verified && $request['status'] === 'pending'): ?>
                         <form class="actions" method="post" action="<?= e(url('actions/landlord_reservation.php')) ?>">
                             <?= csrf_field() ?><input type="hidden" name="reservation_id" value="<?= e($request['reservation_id']) ?>">
-                            <button class="button small" name="decision" value="approved">Approve</button><button class="button secondary small" name="decision" value="declined">Decline</button>
+                            <button class="button small" name="decision" value="approved"
+                                data-confirm="Approve <?= e($request['student_name']) ?>'s <?= e($request['request_type'] === 'ocular_visit' ? 'ocular visit' : 'bed hold') ?> for Room <?= e($request['room_number']) ?>?"
+                                data-confirm-title="Approve request?"
+                                data-confirm-label="Approve request"
+                                data-confirm-cancel="Cancel"
+                                data-confirm-tone="primary">Approve</button>
+                            <button class="button secondary small" name="decision" value="declined"
+                                data-confirm="Decline <?= e($request['student_name']) ?>'s <?= e($request['request_type'] === 'ocular_visit' ? 'ocular visit' : 'bed hold') ?> for Room <?= e($request['room_number']) ?>?"
+                                data-confirm-title="Decline request?"
+                                data-confirm-label="Decline request"
+                                data-confirm-cancel="Cancel"
+                                data-confirm-tone="danger">Decline</button>
                         </form>
                     <?php elseif ($verified && $request['status'] === 'approved' && $request['request_type'] === 'bed_reservation' && !$request['student_has_lease'] && substr($request['scheduled_at'], 0, 10) >= date('Y-m-d')): ?>
                         <a href="<?= e(url('landlord/leases.php?reservation=' . $request['reservation_id'] . '#lease-form')) ?>">Create lease</a>

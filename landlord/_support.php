@@ -135,17 +135,75 @@ function replace_amenities(string $scope, int $targetId): void
 {
     [$table, $column] = $scope === 'room' ? ['room_amenities', 'room_id'] : ['property_amenities', 'property_id'];
     query("DELETE FROM {$table} WHERE {$column} = ?", [$targetId]);
+
     $ids = $_POST['amenities'] ?? [];
     if (!is_array($ids) || count($ids) > 100) {
         throw new DomainException('Choose valid amenities.');
     }
+
+    $attachedIds = [];
     foreach (array_unique(array_filter($ids, 'is_string')) as $amenityId) {
-        if (filter_var($amenityId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) === false) {
+        $validId = filter_var($amenityId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if ($validId === false) {
             throw new DomainException('Choose valid amenities.');
         }
-        if (query("INSERT INTO {$table} ({$column}, amenity_id) SELECT ?, amenity_id FROM amenities WHERE amenity_id = ? AND scope = ?", [$targetId, $amenityId, $scope])->rowCount() !== 1) {
+        $exists = scalar('SELECT amenity_id FROM amenities WHERE amenity_id = ?', [$validId]);
+        if ($exists === false || $exists === null) {
             throw new DomainException('An amenity is unavailable for this listing.');
         }
+        $attachedIds[(int) $exists] = true;
+    }
+
+    $rawCustomList = $_POST['custom_amenities'] ?? [];
+    $customCandidates = [];
+    if (is_array($rawCustomList)) {
+        foreach ($rawCustomList as $entry) {
+            if (is_string($entry)) {
+                $customCandidates[] = $entry;
+            }
+        }
+    }
+    $pendingCustom = $_POST['custom_amenity_pending'] ?? '';
+    if (is_string($pendingCustom) && trim($pendingCustom) !== '') {
+        $customCandidates[] = $pendingCustom;
+    }
+
+    $customNames = [];
+    $seenLower = [];
+    foreach ($customCandidates as $chunk) {
+        foreach (preg_split('/[,\r\n]+/', $chunk) ?: [] as $part) {
+            $clean = trim((string) preg_replace('/\s+/u', ' ', $part));
+            if ($clean === '') {
+                continue;
+            }
+            if (mb_strlen($clean, 'UTF-8') > 80) {
+                throw new DomainException('Each custom amenity must be 80 characters or fewer.');
+            }
+            $lower = mb_strtolower($clean, 'UTF-8');
+            if (isset($seenLower[$lower])) {
+                continue;
+            }
+            $seenLower[$lower] = true;
+            $customNames[] = $clean;
+            if (count($customNames) > 20) {
+                throw new DomainException('Add up to 20 custom amenities at a time.');
+            }
+        }
+    }
+
+    foreach ($customNames as $name) {
+        $existingId = scalar('SELECT amenity_id FROM amenities WHERE LOWER(amenity_name) = LOWER(?) LIMIT 1', [$name]);
+        if ($existingId === false || $existingId === null) {
+            query('INSERT IGNORE INTO amenities (amenity_name, scope) VALUES (?, ?)', [$name, $scope]);
+            $existingId = scalar('SELECT amenity_id FROM amenities WHERE LOWER(amenity_name) = LOWER(?) LIMIT 1', [$name]);
+        }
+        if ($existingId !== false && $existingId !== null) {
+            $attachedIds[(int) $existingId] = true;
+        }
+    }
+
+    foreach (array_keys($attachedIds) as $aid) {
+        query("INSERT IGNORE INTO {$table} ({$column}, amenity_id) VALUES (?, ?)", [$targetId, $aid]);
     }
 }
 
@@ -166,14 +224,16 @@ function landlord_verified(int $landlordId): bool
 
 function landlord_verification_notice(): void
 {
+    global $landlordId;
+    $hasProp = !empty($landlordId) && (int) scalar('SELECT COUNT(*) FROM properties WHERE landlord_id = ?', [$landlordId]) > 0;
     ?>
     <div class="panel notice-panel">
         <div>
             <h2>Account Pending Quick Admin Review</h2>
-            <p class="muted">You can already post your boarding house or apartment, upload photos, and add rooms. Once an administrator approves your account, tenant requests, leases, and billing unlock automatically. <strong>Business permits are not required.</strong></p>
+            <p class="muted">You can already configure your boarding house or apartment location, room vacancies, necessities, and photos. Once an administrator approves your account, tenant requests, leases, and billing unlock automatically. <strong>Business permits are not required.</strong></p>
         </div>
         <div class="actions">
-            <a class="button small" href="<?= e(url('landlord/properties.php?new=1#property-form')) ?>">Post a Property</a>
+            <a class="button small" href="<?= e(url('landlord/properties.php')) ?>"><?= $hasProp ? 'My Property &amp; Rooms' : 'Set Up Property &amp; Rooms' ?></a>
             <a class="button secondary small" href="<?= e(url('landlord/verification.php')) ?>">Optional Antique Permits</a>
         </div>
     </div>

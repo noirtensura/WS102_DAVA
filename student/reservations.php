@@ -26,7 +26,7 @@ require __DIR__ . '/../includes/portal_header.php';
     <section class="panel empty-state">
         <h2>No requests yet</h2>
         <p><?= $lease ? 'Your previous visit and bed reservation requests will appear here.' : 'Open a listing to request an ocular visit or ask the landlord to reserve a bed.' ?></p>
-        <?php if (!$lease): ?><a class="button" href="<?= e(url('index.php')) ?>">Find boarding houses</a><?php endif; ?>
+        <?php if (!$lease): ?><a class="button" href="<?= e(url('student/find_housing.php')) ?>">Find boarding houses</a><?php endif; ?>
     </section>
 <?php else: ?>
     <section class="panel" aria-label="Visit and bed reservation history">

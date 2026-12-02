@@ -4,11 +4,21 @@ require __DIR__ . '/includes/bootstrap.php';
 require __DIR__ . '/includes/finder.php';
 
 $id = positive_int($_GET['id'] ?? null);
+if (!$user) {
+    if (!$id) {
+        redirect('index.php');
+    }
+    $roomParam = positive_int($_GET['room'] ?? null);
+    $nextDetail = 'property.php?id=' . $id . ($roomParam ? '&room=' . $roomParam : '');
+    flash('info', 'Sign in or create a free student account to inspect rooms, photos, and book this listing.');
+    redirect('login.php?next=' . rawurlencode($nextDetail));
+}
 $property = $id ? row(
     "SELECT p.*, b.barangay_name, m.municipality_id, m.municipality_name, m.province_name,
             COALESCE(p.latitude, b.latitude, m.latitude) AS effective_lat,
             COALESCE(p.longitude, b.longitude, m.longitude) AS effective_lng,
             CONCAT(owner.first_name, ' ', owner.last_name) AS owner_name,
+            owner.email AS owner_email,
             lp.verification_status AS landlord_verification_status,
             (" . PUBLIC_APPROVAL . ") AS is_approved
      FROM properties p JOIN landlord_profiles lp USING (landlord_id)
@@ -134,9 +144,7 @@ $coordinates = $property['latitude'] !== null && $property['longitude'] !== null
 $effLat = $property['effective_lat'] !== null ? (float) $property['effective_lat'] : null;
 $effLng = $property['effective_lng'] !== null ? (float) $property['effective_lng'] : null;
 $nearbyAccommodations = find_nearby_to_property($id, $effLat, $effLng, 4);
-$nearbySearchHref = ($effLat !== null && $effLng !== null)
-    ? 'index.php?lat=' . rawurlencode((string) $effLat) . '&lng=' . rawurlencode((string) $effLng) . '&radius=2000#listings'
-    : 'index.php?municipality=' . (int) $property['municipality_id'] . '#listings';
+$nearbySearchHref = $student ? 'student/find_housing.php?municipality=' . (int) $property['municipality_id'] . '#listings' : '';
 $mapQuery = trim(($property['street_address'] ? $property['street_address'] . ', ' : '') . $property['barangay_name'] . ', ' . $place . ', Philippines');
 $mapUrl = ($effLat !== null && $effLng !== null)
     ? google_maps_place_url($effLat, $effLng)
@@ -148,15 +156,61 @@ $directionsUrl = ($effLat !== null && $effLng !== null)
 $pageTitle = $property['property_name'];
 $isPropertyPage = true;
 $pageScripts = ($photos || $hasAnyRoomPhotos) ? ['assets/js/property.js'] : [];
-require __DIR__ . '/includes/header.php';
+$portalActiveRoute = match ($user['role_name']) {
+    'student' => 'student/find_housing.php',
+    'landlord' => 'landlord/properties.php',
+    'admin' => 'admin/properties.php',
+    default => dashboard_path($user['role_name']),
+};
+$hidePortalHeading = true;
+require __DIR__ . '/includes/portal_header.php';
+echo '<div class="property-main portal-property-wrap">';
+echo '<div class="portal-property-top">';
+if ($student) {
+    $navSavedTotal = student_bookmark_count($user);
+    echo '<a class="button small secondary" href="' . e(url('student/find_housing.php')) . '">' . icon('arrow-left') . ' Back to Find housing</a>';
+    echo '<a class="button small secondary" href="' . e(url('student/bookmarks.php')) . '">' . icon('bookmark') . ' Saved housing <span class="nav-count" data-nav-bookmark-count' . ($navSavedTotal ? '' : ' hidden') . '>' . $navSavedTotal . '</span></a>';
+} elseif ($user['role_name'] === 'landlord') {
+    echo '<a class="button small secondary" href="' . e(url('landlord/properties.php')) . '">' . icon('arrow-left') . ' Back to My property &amp; rooms</a>';
+    if ((int) $property['landlord_id'] === (int) $user['user_id']) {
+        echo '<a class="button small" href="' . e(url('landlord/properties.php?edit=' . $id . '#property-form')) . '">Edit property</a>';
+    }
+} else {
+    echo '<a class="button small secondary" href="' . e(url('admin/properties.php')) . '">' . icon('arrow-left') . ' Back to Property approvals</a>';
+}
+echo '</div>';
 ?>
-<main id="main" class="container property-main">
     <?php if (!$isPublic): ?>
         <div class="flash flash-info preview-banner" role="status">
             <strong>Preview mode:</strong> This listing is currently <em><?= e(str_replace('_', ' ', $property['approval_status'])) ?></em> and visible only to you and Dayon administrators.
             <?php if (($user['role_name'] ?? '') === 'landlord'): ?>
                 <a href="<?= e(url('landlord/properties.php?edit=' . $id . '#property-form')) ?>">Edit listing</a>
             <?php elseif (($user['role_name'] ?? '') === 'admin'): ?>
+                <form method="post" action="<?= e(url('actions/admin_action.php')) ?>" class="inline-preview-approve">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="operation" value="property">
+                    <input type="hidden" name="id" value="<?= (int) $id ?>">
+                    <input type="hidden" name="return_to" value="property_preview">
+                    <?php if ($property['approval_status'] !== 'approved'): ?>
+                        <button type="submit" class="button small approve" name="status" value="approve_and_verify"
+                            data-confirm="Approve and publish <?= e($property['property_name']) ?> to students?"
+                            data-confirm-title="Approve listing?"
+                            data-confirm-label="Approve"
+                            data-confirm-cancel="Cancel"
+                            data-confirm-tone="primary"><?= icon('check') ?> Approve</button>
+                    <?php endif; ?>
+                    <?php if ($property['approval_status'] !== 'rejected'): ?>
+                        <button type="submit" class="button small reject" name="status" value="rejected"
+                            data-confirm="Enter the reason for rejecting <?= e($property['property_name']) ?>."
+                            data-confirm-title="Reject listing?"
+                            data-confirm-label="Reject &amp; Send Email"
+                            data-confirm-cancel="Cancel"
+                            data-confirm-tone="danger"
+                            data-confirm-require-reason="1"
+                            data-confirm-reason-label="Rejection reason (required)"
+                            data-confirm-recipient="<?= e($property['owner_name'] . ' (' . $property['owner_email'] . ')') ?>">Reject</button>
+                    <?php endif; ?>
+                </form>
                 <a href="<?= e(url('admin/properties.php#listing-review-' . $id)) ?>">Review in Admin Portal</a>
             <?php endif; ?>
         </div>
@@ -165,8 +219,12 @@ require __DIR__ . '/includes/header.php';
     <div class="property-layout">
         <div class="property-content">
             <nav class="breadcrumbs" aria-label="Breadcrumb">
-                <a href="<?= e(url('index.php#listings')) ?>">Find housing</a> <span aria-hidden="true">›</span>
-                <a href="<?= e(url('index.php?municipality=' . (int) scalar('SELECT municipality_id FROM barangays WHERE barangay_id = ?', [$property['barangay_id']]) . '#listings')) ?>"><?= e($property['municipality_name']) ?></a> <span aria-hidden="true">›</span>
+                <?php if ($student): ?>
+                    <a href="<?= e(url('student/find_housing.php')) ?>">Find housing</a> <span aria-hidden="true">›</span>
+                    <a href="<?= e(url('student/find_housing.php?municipality=' . (int) $property['municipality_id'] . '#listings')) ?>"><?= e($property['municipality_name']) ?></a> <span aria-hidden="true">›</span>
+                <?php else: ?>
+                    <span><?= e($property['municipality_name']) ?></span> <span aria-hidden="true">›</span>
+                <?php endif; ?>
                 <?= e($property['barangay_name']) ?>
             </nav>
 
@@ -423,7 +481,9 @@ require __DIR__ . '/includes/header.php';
                     <?php if ($directionsUrl): ?>
                         <a class="button small secondary" target="_blank" rel="noopener" href="<?= e($directionsUrl) ?>"><?= icon('pin') ?> Get Directions <?= icon('external') ?></a>
                     <?php endif; ?>
-                    <a class="button small secondary" href="<?= e(url($nearbySearchHref)) ?>"><?= icon('pin') ?> Find more nearby this area <?= icon('arrow') ?></a>
+                    <?php if ($nearbySearchHref !== ''): ?>
+                        <a class="button small secondary" href="<?= e(url($nearbySearchHref)) ?>"><?= icon('pin') ?> Find more nearby this area <?= icon('arrow') ?></a>
+                    <?php endif; ?>
                 </div>
             </section>
 
@@ -434,7 +494,9 @@ require __DIR__ . '/includes/header.php';
                             <h2 id="nearby-accommodations-title">Nearby Boarding Houses &amp; Apartments</h2>
                             <p class="muted">Closest verified accommodations near <?= e($property['property_name']) ?> in <?= e($property['municipality_name']) ?> and Antique.</p>
                         </div>
-                        <a class="button small secondary" href="<?= e(url($nearbySearchHref)) ?>">See all nearby <?= icon('arrow') ?></a>
+                        <?php if ($nearbySearchHref !== ''): ?>
+                            <a class="button small secondary" href="<?= e(url($nearbySearchHref)) ?>">See all nearby <?= icon('arrow') ?></a>
+                        <?php endif; ?>
                     </div>
                     <div class="nearby-listings-grid">
                         <?php foreach ($nearbyAccommodations as $near):
@@ -585,5 +647,5 @@ require __DIR__ . '/includes/header.php';
             </div>
         </dialog>
     <?php endif; ?>
-</main>
-<?php require __DIR__ . '/includes/footer.php'; ?>
+</div>
+<?php require __DIR__ . '/includes/portal_footer.php'; ?>

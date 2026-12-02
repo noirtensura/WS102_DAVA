@@ -94,6 +94,21 @@ function finder_filters(array $input): array
     $propertyType = is_string($input['property_type'] ?? null) ? $input['property_type'] : '';
     $gender = is_string($input['gender'] ?? null) ? $input['gender'] : '';
     $place = is_string($input['place'] ?? null) ? trim($input['place']) : '';
+    $municipality = positive_int($input['municipality'] ?? null);
+    $browse = ($input['browse'] ?? null) === 'all' ? 'all' : '';
+    $heroLocation = is_string($input['location'] ?? null) ? trim($input['location']) : '';
+    if ($heroLocation !== '') {
+        if (str_starts_with($heroLocation, 'place:')) {
+            $candidate = substr($heroLocation, 6);
+            if (isset(POPULAR_STAY_PLACES[$candidate])) {
+                $place = $candidate;
+            }
+        } elseif (str_starts_with($heroLocation, 'mun:')) {
+            $municipality = positive_int(substr($heroLocation, 4));
+        }
+    } elseif (($input['from_hero'] ?? null) === '1' && $place === '' && !$municipality && !positive_int($input['barangay'] ?? null)) {
+        $browse = 'all';
+    }
     $q = is_string($input['q'] ?? null) ? mb_substr(trim($input['q']), 0, 100) : '';
     $lat = valid_coord($input['lat'] ?? null, 90.0);
     $lng = valid_coord($input['lng'] ?? null, 180.0);
@@ -117,10 +132,10 @@ function finder_filters(array $input): array
         'lat' => $lat,
         'lng' => $lng,
         'radius' => $radius,
-        'browse' => ($input['browse'] ?? null) === 'all' ? 'all' : '',
+        'browse' => $browse,
         'q' => $q,
         'property_type' => isset(PROPERTY_TYPES[$propertyType]) ? $propertyType : '',
-        'municipality' => positive_int($input['municipality'] ?? null),
+        'municipality' => $municipality,
         'barangay' => positive_int($input['barangay'] ?? null),
         'budget' => positive_int($input['budget'] ?? null, 1000000),
         'distance' => positive_int($input['distance'] ?? null, 1000000),
@@ -152,6 +167,7 @@ function resolve_target_location(array $filters): ?array
         return [
             'mode' => 'place',
             'key' => $filters['place'],
+            'municipality_name' => $p['area'],
             'label' => $p['name'] . ', ' . $p['area'],
             'short_label' => $p['name'],
             'lat' => (float) $p['lat'],
@@ -172,11 +188,12 @@ function resolve_target_location(array $filters): ?array
                 'mode' => 'barangay',
                 'barangay_id' => (int) $b['barangay_id'],
                 'municipality_id' => (int) $b['municipality_id'],
+                'municipality_name' => (string) $b['municipality_name'],
                 'label' => $b['barangay_name'] . ', ' . $b['municipality_name'],
                 'short_label' => $b['barangay_name'],
                 'lat' => $b['lat'] !== null ? (float) $b['lat'] : null,
                 'lng' => $b['lng'] !== null ? (float) $b['lng'] : null,
-                'default_radius' => 5000,
+                'default_radius' => 0,
             ];
         }
     }
@@ -190,11 +207,12 @@ function resolve_target_location(array $filters): ?array
             return [
                 'mode' => 'municipality',
                 'municipality_id' => (int) $m['municipality_id'],
+                'municipality_name' => (string) $m['municipality_name'],
                 'label' => $m['municipality_name'] . ', Antique',
                 'short_label' => $m['municipality_name'],
                 'lat' => $m['lat'] !== null ? (float) $m['lat'] : null,
                 'lng' => $m['lng'] !== null ? (float) $m['lng'] : null,
-                'default_radius' => 10000,
+                'default_radius' => 0,
             ];
         }
     }
@@ -222,10 +240,40 @@ function find_nearest_properties(array $filters, ?array $target = null): array
     $propertyFilters = [PUBLIC_APPROVAL, PUBLIC_LOCATION];
     $propertyParams = [DAYON_PROVINCE];
 
+    // Lock results to the single chosen location (campus/hub town, municipality, or barangay)
+    $isLocationLocked = false;
+    if ($target !== null) {
+        if (($target['mode'] ?? '') === 'barangay' && !empty($target['barangay_id'])) {
+            $propertyFilters[] = 'b.barangay_id = ?';
+            $propertyParams[] = (int) $target['barangay_id'];
+            $isLocationLocked = true;
+        } elseif (($target['mode'] ?? '') === 'municipality' && !empty($target['municipality_id'])) {
+            $propertyFilters[] = 'm.municipality_id = ?';
+            $propertyParams[] = (int) $target['municipality_id'];
+            $isLocationLocked = true;
+        } elseif (($target['mode'] ?? '') === 'place' && !empty($target['municipality_name'])) {
+            $propertyFilters[] = 'm.municipality_name = ?';
+            $propertyParams[] = (string) $target['municipality_name'];
+            $isLocationLocked = true;
+        }
+    }
+
     if ($filters['q'] !== '') {
-        $like = '%' . $filters['q'] . '%';
-        $propertyFilters[] = "(p.property_name LIKE ? OR b.barangay_name LIKE ? OR m.municipality_name LIKE ? OR COALESCE(p.street_address, '') LIKE ? OR COALESCE(p.nearest_landmark, '') LIKE ? OR COALESCE(p.nearest_school, '') LIKE ? OR COALESCE(p.description, '') LIKE ?)";
-        array_push($propertyParams, $like, $like, $like, $like, $like, $like, $like);
+        $matchedMunicipalities = !$isLocationLocked && mb_strlen($filters['q']) >= 4
+            ? rows(
+                'SELECT municipality_id FROM municipalities WHERE province_name = ? AND LOWER(municipality_name) LIKE CONCAT(LOWER(?), \'%\') LIMIT 2',
+                [DAYON_PROVINCE, $filters['q']]
+            )
+            : [];
+        if (count($matchedMunicipalities) === 1) {
+            $propertyFilters[] = 'm.municipality_id = ?';
+            $propertyParams[] = (int) $matchedMunicipalities[0]['municipality_id'];
+            $isLocationLocked = true;
+        } else {
+            $like = '%' . $filters['q'] . '%';
+            $propertyFilters[] = "(p.property_name LIKE ? OR b.barangay_name LIKE ? OR m.municipality_name LIKE ? OR COALESCE(p.street_address, '') LIKE ? OR COALESCE(p.nearest_landmark, '') LIKE ? OR COALESCE(p.nearest_school, '') LIKE ? OR COALESCE(p.description, '') LIKE ?)";
+            array_push($propertyParams, $like, $like, $like, $like, $like, $like, $like);
+        }
     }
     if ($filters['property_type']) {
         $propertyFilters[] = 'p.property_type = ?';
@@ -352,7 +400,7 @@ function find_nearest_properties(array $filters, ?array $target = null): array
             $baseSql . " SELECT * FROM scored WHERE distance_from_target_m IS NOT NULL AND distance_from_target_m <= ? ORDER BY {$orderSql}",
             [...$allParams, $effectiveRadius]
         );
-        if ($within !== [] || $filters['walkable']) {
+        if ($within !== [] || $filters['walkable'] || $isLocationLocked) {
             return [
                 'listings' => $within,
                 'expanded' => false,
@@ -360,7 +408,7 @@ function find_nearest_properties(array $filters, ?array $target = null): array
                 'sort' => $activeSort,
             ];
         }
-        // Smart fallback: nothing within the selected radius -> return nearest across Antique so user isn't stuck!
+        // Only expand beyond radius for open GPS searches where no single municipality/place is locked
         $expandedFallback = true;
     }
 
@@ -388,7 +436,9 @@ function find_nearby_to_property(int $propertyId, ?float $lat, ?float $lng, int 
     $distSelect = $hasCoords
         ? "CASE WHEN {$effLat} IS NOT NULL AND {$effLng} IS NOT NULL THEN ROUND(6371000 * 2 * ASIN(LEAST(1.0, SQRT(POWER(SIN(RADIANS({$effLat} - ?) / 2), 2) + COS(RADIANS(?)) * COS(RADIANS({$effLat})) * POWER(SIN(RADIANS({$effLng} - ?) / 2), 2))))) ELSE NULL END AS distance_m"
         : 'NULL AS distance_m';
-    $params = $hasCoords ? [$lat, $lat, $lng, DAYON_PROVINCE, $propertyId] : [DAYON_PROVINCE, $propertyId];
+    $params = $hasCoords
+        ? [$lat, $lat, $lng, DAYON_PROVINCE, $propertyId, $propertyId]
+        : [DAYON_PROVINCE, $propertyId, $propertyId];
     $orderSql = $hasCoords
         ? 'distance_m IS NULL ASC, distance_m ASC, p.is_featured DESC, p.property_id ASC'
         : 'p.is_featured DESC, p.property_id ASC';
@@ -407,6 +457,7 @@ function find_nearby_to_property(int $propertyId, ?float $lat, ?float $lng, int 
          JOIN barangays b USING (barangay_id)
          JOIN municipalities m USING (municipality_id)
          WHERE " . PUBLIC_APPROVAL . " AND " . PUBLIC_LOCATION . " AND p.property_id <> ?
+           AND b.municipality_id = (SELECT b2.municipality_id FROM properties p2 JOIN barangays b2 USING (barangay_id) WHERE p2.property_id = ?)
          ORDER BY {$orderSql}
          LIMIT {$limit}",
         $params

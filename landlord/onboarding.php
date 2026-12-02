@@ -46,12 +46,12 @@ $roomUploadUrl = $firstRoomId > 0
 $milestones = [
     [
         'num' => 1,
-        'title' => 'Post your boarding house or apartment',
-        'summary' => 'Add your property name, type, Antique municipality/barangay, curfew rules, utilities, and contact info.',
+        'title' => 'Set up your single property location',
+        'summary' => 'Add your property name, type, street & Antique barangay, rooms/capacities, curfew rules, utilities, and contact info.',
         'done' => $propertyCount > 0,
         'status' => $propertyCount > 0 ? "{$propertyCount} listed ({$approvedPropertyCount} approved)" : 'Start here',
-        'href' => 'landlord/properties.php?new=1#property-form',
-        'cta' => $propertyCount > 0 ? 'Add another property' : 'Post property now',
+        'href' => $propertyEditUrl,
+        'cta' => $propertyCount > 0 ? 'Edit my property' : 'Set up property & rooms',
     ],
     [
         'num' => 2,
@@ -106,73 +106,67 @@ $progressPct = (int) round(($completedCount / $totalMilestones) * 100);
 
 $pageTitle = 'Landlord onboarding & upload guide';
 $pageDescription = 'Step-by-step instructions to upload properties, add room photo galleries, and manage student tenants in Antique.';
-$pixelMorphism = true;
 $pageScripts = ['assets/js/landlord-onboarding.js'];
-$pageActions = static function (): void {
+$pageActions = static function () use ($propertyEditUrl, $propertyCount): void {
     ?>
-    <a class="button" href="<?= e(url('landlord/properties.php?new=1#property-form')) ?>"><?= icon('upload') ?> Post &amp; Upload Now</a>
+    <a class="button" href="<?= e(url($propertyEditUrl)) ?>"><?= icon('upload') ?> <?= $propertyCount > 0 ? 'Manage My Property' : 'Set Up Property &amp; Rooms' ?></a>
     <a class="button secondary" href="<?= e(url('landlord/dashboard.php')) ?>"><?= icon('grid') ?> Dashboard</a>
     <?php
 };
 require __DIR__ . '/../includes/portal_header.php';
 ?>
-<div class="pixel-guide-page">
-    <section class="pixel-hero-banner is-landlord-scene" aria-labelledby="landlord-guide-hero-title">
-        <div class="pixel-hero-content">
-            <span class="pixel-eyebrow"><?= icon('book') ?> Landlord Playbook</span>
-            <h2 id="landlord-guide-hero-title" class="pixel-hero-title">Upload rooms &amp; run your boarding house in 4 steps</h2>
-            <p class="pixel-hero-subtitle">Everything you need to list your boarding house or apartment in <?= e(DAYON_PROVINCE) ?>, upload crisp room photos, approve student visits, and automate monthly rent &amp; utility billing.</p>
-
-            <div class="actions">
-                <a class="pixel-btn" href="<?= e(url('landlord/properties.php?new=1#property-form')) ?>"><?= icon('upload') ?> Start Uploading Property</a>
-                <a class="pixel-btn secondary" href="#upload-playbook"><?= icon('camera') ?> Photo Upload Guide</a>
-            </div>
+<section class="panel onboarding-panel landlord-guide-intro" aria-labelledby="landlord-guide-hero-title">
+    <div class="panel-head">
+        <div>
+            <h2 id="landlord-guide-hero-title">Upload rooms &amp; run your boarding house in 4 steps</h2>
+            <p class="muted">Everything you need to list your boarding house or apartment in <?= e(DAYON_PROVINCE) ?>, upload crisp room photos, approve student visits, and automate monthly rent &amp; utility billing.</p>
         </div>
+        <?= landlord_badge($verificationStatus) ?>
+    </div>
+    <div class="guide-highlight-chips" aria-label="Landlord upload highlights">
+        <span class="badge"><?= icon('camera') ?> Up to 12 Photos / Upload (5 MB max)</span>
+        <span class="badge verified"><?= icon('shield') ?> No Permit Required To Start</span>
+        <span class="badge"><?= icon('wallet') ?> Built-In Utility &amp; Rent Ledger</span>
+    </div>
+    <div class="actions">
+        <a class="button" href="<?= e(url($propertyEditUrl)) ?>"><?= icon('upload') ?> <?= $propertyCount > 0 ? 'Edit My Property' : 'Set Up My Property &amp; Rooms' ?></a>
+        <a class="button secondary" href="#upload-playbook"><?= icon('camera') ?> Photo Upload Guide</a>
+    </div>
+</section>
 
-        <div class="pixel-trust-strip" aria-label="Landlord upload highlights">
-            <span class="pixel-trust-pill"><?= icon('camera', 'icon-teal') ?> Up to 12 Photos / Upload (5 MB)</span>
-            <span class="pixel-trust-pill"><?= icon('shield', 'icon-emerald') ?> No Permit Required To Start</span>
-            <span class="pixel-trust-pill"><?= icon('wallet', 'icon-amber') ?> Built-In Utility &amp; Rent Ledger</span>
+<section class="panel guide-progress-card" aria-labelledby="readiness-heading">
+    <div class="panel-head">
+        <div>
+            <h2 id="readiness-heading">Your Live Launch Checklist</h2>
+            <p class="muted">Tracks your real account progress automatically as you post properties, upload photos, and manage tenants.</p>
         </div>
-    </section>
+        <span class="badge <?= $progressPct === 100 ? 'verified' : 'pending' ?> num-tabular"><?= $completedCount ?> / <?= $totalMilestones ?> Completed (<?= $progressPct ?>%)</span>
+    </div>
 
-    <section class="panel pixel-guide-progress-card" style="margin-top: 24px;" aria-labelledby="readiness-heading">
-        <div class="panel-head">
-            <div>
-                <h2 id="readiness-heading">Your Live Launch Checklist</h2>
-                <p class="muted">Tracks your real account progress automatically as you post properties, upload photos, and manage tenants.</p>
-            </div>
-            <?= landlord_badge($verificationStatus) ?>
+    <div class="guide-progress-bar-wrap">
+        <div class="guide-progress-track" role="progressbar" aria-valuenow="<?= $progressPct ?>" aria-valuemin="0" aria-valuemax="100" aria-label="Landlord onboarding completion percentage">
+            <div class="guide-progress-fill" style="width: <?= $progressPct ?>%;"></div>
         </div>
+    </div>
 
-        <div class="guide-progress-bar-wrap">
-            <div class="guide-progress-head">
-                <span>Workspace Setup Progress</span>
-                <span class="num-tabular"><?= $completedCount ?> / <?= $totalMilestones ?> Completed (<?= $progressPct ?>%)</span>
-            </div>
-            <div class="guide-progress-track" role="progressbar" aria-valuenow="<?= $progressPct ?>" aria-valuemin="0" aria-valuemax="100" aria-label="Landlord onboarding completion percentage">
-                <div class="guide-progress-fill" style="width: <?= $progressPct ?>%;"></div>
-            </div>
-        </div>
-
-        <ol class="guide-checklist-grid">
-            <?php foreach ($milestones as $item): ?>
-                <li class="guide-checklist-item<?= $item['done'] ? ' is-done' : '' ?>">
-                    <span class="guide-step-num" aria-hidden="true"><?= $item['done'] ? icon('check') : e($item['num']) ?></span>
-                    <div class="guide-checklist-body">
-                        <strong><?= e($item['title']) ?></strong>
-                        <p><?= e($item['summary']) ?></p>
-                        <div class="guide-checklist-foot">
-                            <span class="badge <?= $item['done'] ? 'verified' : 'pending' ?>"><?= e($item['status']) ?></span>
-                            <a class="button small <?= $item['done'] ? 'secondary' : '' ?>" href="<?= e(url($item['href'])) ?>"><?= e($item['cta']) ?> <?= icon('arrow') ?></a>
-                        </div>
+    <ol class="guide-checklist-grid">
+        <?php foreach ($milestones as $item): ?>
+            <li class="guide-checklist-item<?= $item['done'] ? ' is-done' : '' ?>">
+                <span class="guide-step-num" aria-hidden="true"><?= $item['done'] ? icon('check') : e($item['num']) ?></span>
+                <div class="guide-checklist-body">
+                    <strong><?= e($item['title']) ?></strong>
+                    <p><?= e($item['summary']) ?></p>
+                    <div class="guide-checklist-foot">
+                        <span class="badge <?= $item['done'] ? 'verified' : 'pending' ?>"><?= e($item['status']) ?></span>
+                        <a class="button small <?= $item['done'] ? 'secondary' : '' ?>" href="<?= e(url($item['href'])) ?>"><?= e($item['cta']) ?> <?= icon('arrow') ?></a>
                     </div>
-                </li>
-            <?php endforeach; ?>
-        </ol>
-    </section>
+                </div>
+            </li>
+        <?php endforeach; ?>
+    </ol>
+</section>
 
-    <section class="panel" id="upload-playbook" style="margin-top: 24px;" aria-labelledby="playbook-heading">
+<section class="panel" id="upload-playbook" aria-labelledby="playbook-heading">
         <div class="panel-head">
             <div>
                 <h2 id="playbook-heading">Interactive Step-by-Step Guide: How to Upload &amp; Use Dayon</h2>
@@ -324,7 +318,7 @@ require __DIR__ . '/../includes/portal_header.php';
         </div>
     </section>
 
-    <section class="panel" style="margin-top: 24px;" aria-labelledby="workspace-map-heading">
+    <section class="panel" aria-labelledby="workspace-map-heading">
         <div class="panel-head">
             <div>
                 <h2 id="workspace-map-heading">Landlord Workspace Quick Reference</h2>
@@ -388,5 +382,4 @@ require __DIR__ . '/../includes/portal_header.php';
             </table>
         </div>
     </section>
-</div>
 <?php require __DIR__ . '/../includes/portal_footer.php'; ?>

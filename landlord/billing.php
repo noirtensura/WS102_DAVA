@@ -114,7 +114,7 @@ require __DIR__ . '/../includes/portal_header.php';
         <div class="actions span-2"><button type="submit" class="button">Apply utility charges</button></div>
     </form>
     <details class="billing-actions-panel form-disclosure" id="generate-monthly">
-        <summary>Generate monthly rent invoices</summary>
+        <summary><span class="disclosure-title"><?= icon('plus') ?> <span>Generate monthly rent invoices</span></span><?= icon('chevron', 'disclosure-chevron') ?></summary>
         <form id="generate-invoices" method="post" class="form-grid" action="<?= e(url('actions/invoice_generate.php')) ?>">
             <?= csrf_field() ?>
             <input type="hidden" name="month" value="<?= e($month) ?>">
@@ -153,7 +153,7 @@ require __DIR__ . '/../includes/portal_header.php';
     </table></div>
     <?php if ($verified): ?>
     <details class="form-disclosure">
-        <summary>Add bill charge, utility fee, penalty, or credit</summary>
+        <summary><span class="disclosure-title"><?= icon('plus') ?> <span>Add bill charge, utility fee, penalty, or credit</span></span><?= icon('chevron', 'disclosure-chevron') ?></summary>
         <form method="post" class="form-grid" action="<?= e(url('actions/payment_action.php')) ?>">
             <?= csrf_field() ?>
             <input type="hidden" name="month" value="<?= e($month) ?>">

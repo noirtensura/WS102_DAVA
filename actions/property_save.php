@@ -187,6 +187,11 @@ landlord_post($returnPath, function (int $landlordId, array &$newUploads, array 
                 );
             }
         } else {
+            $existingCount = (int) scalar('SELECT COUNT(*) FROM properties WHERE landlord_id = ? FOR UPDATE', [$landlordId]);
+            if ($existingCount >= 1) {
+                throw new DomainException('Each landlord account manages one property location. Edit your existing property and manage its room vacancies instead.');
+            }
+
             query(
                 'INSERT INTO properties (
                     barangay_id, property_name, property_type, description, street_address,
@@ -202,27 +207,91 @@ landlord_post($returnPath, function (int $landlordId, array &$newUploads, array 
             );
             $propertyId = (int) $pdo->lastInsertId();
 
-            // Optional quick initial room on new property creation
-            $initRoomNum = field('initial_room_number');
-            $initRateRaw = field('initial_monthly_rate');
-            if ($initRoomNum !== '' || $initRateRaw !== '') {
-                $roomLabel = $initRoomNum !== '' ? mb_substr($initRoomNum, 0, 30) : 'Room 1';
-                $roomRate = $initRateRaw !== '' ? decimal_amount(amount_cents($initRateRaw)) : null;
-                if ($roomRate === null) {
-                    throw new DomainException('Enter a monthly rate for the initial room, or leave the quick room fields blank.');
+            // Multi-room builder on new single-property setup
+            $rawNums = $_POST['rooms_number'] ?? null;
+            $rawTypes = $_POST['rooms_type'] ?? [];
+            $rawCaps = $_POST['rooms_capacity'] ?? [];
+            $rawRates = $_POST['rooms_rate'] ?? [];
+            $rawFloors = $_POST['rooms_floor'] ?? [];
+            $rawDescs = $_POST['rooms_description'] ?? [];
+            $firstCreatedRoomId = null;
+
+            if (is_array($rawNums)) {
+                $rowTotal = min(max(count($rawNums), is_array($rawRates) ? count($rawRates) : 0), 30);
+                $seenLabels = [];
+                for ($i = 0; $i < $rowTotal; $i++) {
+                    $numRaw = is_string($rawNums[$i] ?? null) ? trim($rawNums[$i]) : '';
+                    $rateRaw = is_string($rawRates[$i] ?? null) ? trim($rawRates[$i]) : '';
+                    $descRaw = is_string($rawDescs[$i] ?? null) ? trim($rawDescs[$i]) : '';
+                    if ($numRaw === '' && $rateRaw === '' && $descRaw === '') {
+                        continue;
+                    }
+                    $label = $numRaw !== '' ? mb_substr($numRaw, 0, 30) : 'Room ' . ($i + 1);
+                    $normLabel = mb_strtolower($label);
+                    if (isset($seenLabels[$normLabel])) {
+                        throw new DomainException("Duplicate room label \"{$label}\". Give each room a unique name or number.");
+                    }
+                    $seenLabels[$normLabel] = true;
+
+                    if ($rateRaw === '') {
+                        throw new DomainException("Enter a monthly rate for {$label}, or remove the blank room row.");
+                    }
+                    $rateDecimal = decimal_amount(amount_cents($rateRaw));
+
+                    $typeVal = is_string($rawTypes[$i] ?? null) ? trim($rawTypes[$i]) : 'shared';
+                    if (!in_array($typeVal, ['solo', 'shared', 'studio'], true)) {
+                        throw new DomainException('Choose a valid room type.');
+                    }
+
+                    $capRaw = is_string($rawCaps[$i] ?? null) ? trim($rawCaps[$i]) : '1';
+                    $cap = filter_var($capRaw === '' ? '1' : $capRaw, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 255]]);
+                    if ($cap === false) {
+                        throw new DomainException("Enter a valid bed/tenant capacity for {$label}.");
+                    }
+
+                    $floorRaw = is_string($rawFloors[$i] ?? null) ? trim($rawFloors[$i]) : '1';
+                    $floor = filter_var($floorRaw === '' ? '1' : $floorRaw, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 50]]);
+                    if ($floor === false) {
+                        throw new DomainException("Enter a valid floor number for {$label} (1–50).");
+                    }
+
+                    $descClean = $descRaw !== '' ? mb_substr($descRaw, 0, 500) : null;
+                    query(
+                        'INSERT INTO rooms (property_id, room_number, floor_number, room_type, max_capacity, monthly_rate_per_bed, description, is_active)
+                         VALUES (?, ?, ?, ?, ?, ?, ?, 1)',
+                        [$propertyId, $label, $floor, $typeVal, $cap, $rateDecimal, $descClean]
+                    );
+                    $createdId = (int) $pdo->lastInsertId();
+                    if ($firstCreatedRoomId === null) {
+                        $firstCreatedRoomId = $createdId;
+                    }
                 }
-                $roomCap = field('initial_max_capacity') !== '' ? field_integer('initial_max_capacity', 'bed capacity', 1, 255) : 1;
-                $roomType = $optionalChoice('initial_room_type', ['solo', 'shared', 'studio']) ?? 'shared';
-                $roomDesc = field_text('initial_room_description', 'initial room description', 500, false) ?: null;
-                query(
-                    'INSERT INTO rooms (property_id, room_number, floor_number, room_type, max_capacity, monthly_rate_per_bed, description, is_active)
-                     VALUES (?, ?, 1, ?, ?, ?, ?, 1)',
-                    [$propertyId, $roomLabel, $roomType, $roomCap, $roomRate, $roomDesc]
-                );
-                $initRoomId = (int) $pdo->lastInsertId();
+            } else {
+                // Legacy single quick initial room fallback
+                $initRoomNum = field('initial_room_number');
+                $initRateRaw = field('initial_monthly_rate');
+                if ($initRoomNum !== '' || $initRateRaw !== '') {
+                    $roomLabel = $initRoomNum !== '' ? mb_substr($initRoomNum, 0, 30) : 'Room 1';
+                    $roomRate = $initRateRaw !== '' ? decimal_amount(amount_cents($initRateRaw)) : null;
+                    if ($roomRate === null) {
+                        throw new DomainException('Enter a monthly rate for the initial room, or leave the quick room fields blank.');
+                    }
+                    $roomCap = field('initial_max_capacity') !== '' ? field_integer('initial_max_capacity', 'bed capacity', 1, 255) : 1;
+                    $roomType = $optionalChoice('initial_room_type', ['solo', 'shared', 'studio']) ?? 'shared';
+                    $roomDesc = field_text('initial_room_description', 'initial room description', 500, false) ?: null;
+                    query(
+                        'INSERT INTO rooms (property_id, room_number, floor_number, room_type, max_capacity, monthly_rate_per_bed, description, is_active)
+                         VALUES (?, ?, 1, ?, ?, ?, ?, 1)',
+                        [$propertyId, $roomLabel, $roomType, $roomCap, $roomRate, $roomDesc]
+                    );
+                    $firstCreatedRoomId = (int) $pdo->lastInsertId();
+                }
+            }
+
+            if ($firstCreatedRoomId !== null) {
                 foreach (save_uploads('initial_room_photos', 'rooms', 8) as $rIdx => $rPath) {
                     $newUploads[] = $rPath;
-                    query('INSERT INTO room_images (room_id, image_path, is_primary) VALUES (?, ?, ?)', [$initRoomId, $rPath, $rIdx === 0 ? 1 : 0]);
+                    query('INSERT INTO room_images (room_id, image_path, is_primary) VALUES (?, ?, ?)', [$firstCreatedRoomId, $rPath, $rIdx === 0 ? 1 : 0]);
                 }
             }
         }

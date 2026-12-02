@@ -9,6 +9,7 @@ Every file created or modified in this workspace MUST follow the specialist engi
 | `codebase-guardian` | `.agents/skills/codebase-guardian/SKILL.md` | Every edit to existing files: baseline inspection, impact map, minimal diff, zero regressions |
 | `frontend-engineer` | `.agents/skills/frontend-engineer/SKILL.md` | HTML/CSS/JS views, semantic markup, accessibility, responsive layout, shared design tokens |
 | `unslop` | `.agents/skills/unslop/SKILL.md` | UI design and polish across the public finder, account pages, student and landlord workspaces, and admin portal |
+| `unslop-anything` | `.gemini/skills/unslop-anything/SKILL.md` | UI/UX slop detection (`scripts/detect.js`, `scripts/dom-probe.js`), reviews, treatments, and design system audits across web and mobile views |
 | `backend-engineer` | `.agents/skills/backend-engineer/SKILL.md` | PHP actions/APIs, server-side input validation, RBAC/IDOR checks, transactions, safe uploads |
 | `database-architect` | `.agents/skills/database-architect/SKILL.md` | MariaDB/MySQL schema changes, additive idempotent migrations, FK/check constraints, query indexing |
 | `security-auditor` | `.agents/skills/security-auditor/SKILL.md` | CSRF enforcement, output escaping (`e()`), `finfo` upload verification, access-controlled `media.php`, zero secret leaks |
@@ -16,7 +17,7 @@ Every file created or modified in this workspace MUST follow the specialist engi
 | `devops-engineer` | `.agents/skills/devops-engineer/SKILL.md` | `.env.example` hygiene, reproducible local XAMPP setup, and explicit user approval before `git push` or live changes |
 | `mobile-engineer` | `.agents/skills/mobile-engineer/SKILL.md` | Mobile viewports, touch targets, geolocation permissions (`navigator.geolocation` fallback), and future native clients |
 
-Use Unslop for user-facing design work within Dayon's existing brand, content, and workflows. Unslop is by Damir Sokolovsky and is available under CC BY 4.0. [Upstream source](https://github.com/heydamir/unslop)
+Use Unslop for user-facing design work within Dayon's existing brand, content, and workflows. Unslop is by Damir Sokolovsky and is available under CC BY 4.0. [Upstream source](https://github.com/heydamir/unslop). `unslop-anything` is by Erkam Yaman under the MIT License. [Upstream source](https://github.com/erkamyaman/unslop-anything)
 
 ## Mandatory Per-File Checklist
 1. **Reconnaissance & Guardian Baseline**: Check `git status --short` and callers before editing; preserve unrelated code and design tokens.

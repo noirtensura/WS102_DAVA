@@ -8,7 +8,10 @@ if ($user) {
 
 $role = ($_POST['role'] ?? '') === 'landlord' ? 'landlord' : 'student';
 $next = post_login_path((string) filter_input(INPUT_POST, 'next', FILTER_UNSAFE_RAW));
-$back = 'register.php?' . http_build_query(['role' => $role, 'next' => $next]);
+$fromModal = ($_POST['auth_modal'] ?? '') === '1';
+$back = $fromModal
+    ? 'index.php?' . http_build_query(array_filter(['auth' => 'register', 'role' => $role, 'next' => $next ?: null], static fn ($v) => $v !== null && $v !== ''))
+    : 'register.php?' . http_build_query(['role' => $role, 'next' => $next]);
 $limits = ['first_name' => 80, 'last_name' => 80, 'email' => 150, 'phone_number' => 20];
 if ($role === 'student') {
     $limits += ['school_id_number' => 50, 'course_program' => 120, 'year_level' => 1];

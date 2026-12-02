@@ -20,12 +20,16 @@ $permitCount = (int) scalar('SELECT COUNT(*) FROM landlord_permits WHERE landlor
 $verifiedPermitCount = (int) scalar("SELECT COUNT(*) FROM landlord_permits WHERE landlord_id = ? AND verification_status = 'verified'", [$landlordId]);
 
 $pageTitle = 'Landlord dashboard';
-$pageDescription = 'Post boarding houses or apartments, upload photos, manage occupancy, and track rent.';
-$pageActions = static function (): void {
+$pageDescription = 'Manage your property, room vacancies, photos, occupancy, and monthly rent';
+$pageActions = static function () use ($properties): void {
     ?>
-    <a class="button" href="<?= e(url('landlord/properties.php?new=1#property-form')) ?>"><?= icon('plus') ?> Post Property</a>
-    <a class="button secondary" href="<?= e(url('landlord/onboarding.php')) ?>"><?= icon('book') ?> Upload &amp; App Guide</a>
-    <a class="button secondary" href="<?= e(url('landlord/verification.php')) ?>"><?= icon('shield') ?> Optional Permits</a>
+    <?php if (!$properties): ?>
+        <a class="button" href="<?= e(url('landlord/properties.php#property-form')) ?>"><?= icon('plus') ?> Set Up Property</a>
+        <a class="button secondary" href="<?= e(url('landlord/onboarding.php')) ?>"><?= icon('book') ?> Upload Guide</a>
+    <?php else: ?>
+        <a class="button" href="<?= e(url('landlord/properties.php')) ?>"><?= icon('building') ?> My Property &amp; Rooms</a>
+        <a class="button secondary" href="<?= e(url('landlord/rooms.php')) ?>"><?= icon('bed') ?> Room Vacancies</a>
+    <?php endif; ?>
     <?php
 };
 require __DIR__ . '/../includes/portal_header.php';
@@ -34,26 +38,26 @@ require __DIR__ . '/../includes/portal_header.php';
 <?php if (!$verified || !$properties): ?>
 <section class="panel onboarding-panel">
     <div class="panel-head">
-        <h2><?= e($properties ? 'Publish your listing on Dayon' : 'List your first property') ?></h2>
+        <h2><?= e($properties ? 'Publish your listing on Dayon' : 'Set up your single property location & rooms') ?></h2>
         <?= landlord_badge($profile['verification_status'] ?? 'pending') ?>
     </div>
-    <p class="muted">You can post your property details and photos right away. <strong>Business permits are not required</strong> — you may optionally add local Antique permits anytime for verified trust badges.</p>
+    <p class="muted">You can post your property location, room vacancies, necessities, and photos right away. <strong>Business permits are not required</strong> — you may optionally add local Antique permits anytime for verified trust badges.</p>
     <ol class="onboarding-steps">
         <li class="<?= $properties ? 'is-done' : 'is-current' ?>">
             <span class="step-badge"><?= $properties ? icon('check') : '1' ?></span>
             <div>
-                <strong>Add property details &amp; photos</strong>
-                <span>Fill in as much or as little as you want — students only see what you enter.</span>
+                <strong>Set up your single property location, rooms &amp; necessities</strong>
+                <span>Enter your exact street &amp; barangay, how many rooms you have, room types, capacity, and monthly rates.</span>
             </div>
-            <a class="button small <?= $properties ? 'secondary' : '' ?>" href="<?= e(url('landlord/properties.php?new=1#property-form')) ?>"><?= $properties ? 'Add another' : 'Post property' ?></a>
+            <a class="button small <?= $properties ? 'secondary' : '' ?>" href="<?= e(url('landlord/properties.php')) ?>"><?= $properties ? 'Edit property' : 'Set up property' ?></a>
         </li>
         <li class="<?= (int) $occupancy['capacity'] > 0 ? 'is-done' : '' ?>">
             <span class="step-badge"><?= (int) $occupancy['capacity'] > 0 ? icon('check') : '2' ?></span>
             <div>
-                <strong>Add rooms &amp; bed rates (optional)</strong>
-                <span>Add individual rooms so students can see live bed vacancies and request visits or holds.</span>
+                <strong>Manage room vacancies &amp; per-room photos</strong>
+                <span>Update vacant beds, upload individual room photos, and approve student visits or bed holds.</span>
             </div>
-            <a class="button small secondary" href="<?= e(url('landlord/rooms.php')) ?>">Manage rooms</a>
+            <a class="button small secondary" href="<?= e(url('landlord/rooms.php')) ?>">Room vacancies</a>
         </li>
         <li class="<?= $permitCount > 0 ? 'is-done' : '' ?>">
             <span class="step-badge"><?= $permitCount > 0 ? icon('check') : '3' ?></span>
@@ -77,10 +81,10 @@ require __DIR__ . '/../includes/portal_header.php';
 
 <section class="panel">
     <div class="section-head actions">
-        <div><h2>Your Boarding Houses &amp; Apartments</h2><p class="muted">Edit details, manage photo galleries, or preview how students see each listing.</p></div>
-        <a class="button small" href="<?= e(url('landlord/properties.php?new=1#property-form')) ?>"><?= icon('plus') ?> Add Property</a>
+        <div><h2>Your Property &amp; Room Vacancies</h2><p class="muted">Edit your location, necessities, and photo galleries, or manage room vacancies.</p></div>
+        <a class="button small" href="<?= e(url('landlord/properties.php')) ?>"><?= icon('building') ?> <?= $properties ? 'Manage Property' : 'Set Up Property' ?></a>
     </div>
-    <?php if (!$properties): ?><p class="empty-state">Add your first boarding house or apartment to start receiving student inquiries.</p><?php else: ?>
+    <?php if (!$properties): ?><p class="empty-state">Set up your boarding house or apartment and configure your rooms to start receiving student inquiries.</p><?php else: ?>
         <div class="table-wrap"><table>
             <thead><tr><th>Property</th><th>Type</th><th>Photos</th><th>Rooms</th><th>Status</th><th>Actions</th></tr></thead>
             <tbody><?php foreach ($properties as $property): ?>

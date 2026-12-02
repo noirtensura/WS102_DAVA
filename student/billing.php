@@ -114,7 +114,7 @@ require __DIR__ . '/../includes/portal_header.php';
 
         <?php if ($currentInvoice && $available > 0): ?>
             <details class="form-disclosure" id="payment-proof-<?= $id ?>"<?= $draft ? ' open' : '' ?>>
-                <summary>Submit payment proof</summary>
+                <summary><span class="disclosure-title"><?= icon('upload') ?> <span>Submit payment proof</span></span><?= icon('chevron', 'disclosure-chevron') ?></summary>
                 <form method="post" enctype="multipart/form-data" action="<?= e(url('actions/student_payment.php')) ?>">
                     <?= csrf_field() ?>
                     <input type="hidden" name="invoice_id" value="<?= $id ?>">
@@ -129,7 +129,14 @@ require __DIR__ . '/../includes/portal_header.php';
                         </label>
                     </div>
                     <img class="student-preview" id="proof-preview-<?= $id ?>" alt="Payment proof preview" width="200" hidden>
-                    <div class="actions"><button class="button" type="submit">Send payment proof</button></div>
+                    <div class="actions">
+                        <button class="button" type="submit"
+                            data-confirm="Submit this payment proof for <?= e(student_billing_month($invoice['billing_month'])) ?> to your landlord for verification?"
+                            data-confirm-title="Submit payment proof?"
+                            data-confirm-label="Send payment proof"
+                            data-confirm-cancel="Review details"
+                            data-confirm-tone="primary">Send payment proof</button>
+                    </div>
                 </form>
             </details>
         <?php elseif ($currentInvoice && $balance > 0): ?>

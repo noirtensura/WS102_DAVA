@@ -207,7 +207,7 @@ INSERT INTO properties (
 SELECT
     @marites, @brgy_ham2,
     'Delgado Family Bedspace', 'bedspace', 'University of Antique – Hamtic Campus',
-    10.7036, 121.9826, 290,
+    10.6995, 121.9796, 290,
     'included', 'free', '1 month advance only (no deposit)', 'Marites Delgado', '0956-739-8124',
     'pending'
 WHERE NOT EXISTS (SELECT 1 FROM properties WHERE property_name = 'Delgado Family Bedspace');

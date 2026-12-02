@@ -1,73 +1,87 @@
-.account-layout { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.register-layout { grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); }
-.account-illustration { min-width: 0; display: flex; flex-direction: column; padding: clamp(24px, 3vw, 40px) clamp(24px, 5vw, 64px); background: var(--nav-green); border-inline-end: 1px solid var(--nav-green-line); color: var(--nav-green-ink); }
-.account-brand-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.account-story { width: min(100%, 480px); margin: auto; padding-block: 32px; }
-.account-photo { width: 100%; height: clamp(176px, 21vw, 304px); object-fit: cover; border-radius: var(--radius-inner); box-shadow: var(--clay-shadow); }
-.account-story h2 { font-size: clamp(24px, 2.6vw, 34px); color: var(--ink); }
-.account-photo + h2 { margin-top: 24px; }
-.account-checks { display: grid; gap: 12px; padding: 0; margin: 16px 0 0; list-style: none; }
-.account-checks li { display: flex; align-items: center; gap: 12px; color: var(--nav-green-ink); }
-.account-checks .icon { color: var(--teal); }
-.account-story > p { margin-top: 12px; color: var(--nav-green-muted); font-size: 1rem; line-height: 1.55; }
-.register-layout .account-story { max-width: 400px; }
-.signup-steps { display: grid; gap: 12px; padding: 0; margin: 24px 0; list-style: none; }
-.signup-steps li { display: flex; align-items: center; gap: 12px; color: var(--nav-green-ink); }
-.step-dot { display: grid; flex: 0 0 auto; width: 32px; height: 32px; place-items: center; border-radius: 8px; background: var(--nav-green-deep); color: var(--teal-deep); font-size: .875rem; font-weight: 600; font-variant-numeric: tabular-nums; }
-.signup-steps li[aria-current] { font-weight: 600; }
-.signup-steps li[aria-current] .step-dot { background: var(--cta-bg); color: var(--cta-ink); }
-.signup-location { display: flex; align-items: flex-start; gap: 12px; padding-top: 12px; border-top: 1px solid var(--nav-green-line); color: var(--nav-green-muted); font-size: .875rem; }
-.signup-location .icon { margin-top: 2px; color: var(--teal); }
-.account-stage { min-width: 0; display: flex; justify-content: center; align-items: center; flex-direction: column; gap: 20px; padding: 32px clamp(24px, 4vw, 56px); background: transparent; }
-.account-card { width: min(100%, 460px); padding: clamp(20px, 2.4vw, 32px); border: 1px solid var(--hairline); border-radius: var(--panel-radius); background: var(--surface); box-shadow: var(--clay-shadow); }
-.register-layout .account-card { width: min(100%, 600px); }
-.account-card h1 { color: var(--ink); font-size: clamp(24px, 2.4vw, 32px); }
-.account-intro, .account-switch { color: var(--secondary); font-size: .9375rem; }
-.account-intro { margin: 8px 0 0; padding-bottom: 16px; border-bottom: 1px solid var(--hairline); }
-.account-form { display: grid; gap: 12px; margin-top: 20px; }
-.login-layout .account-form { gap: 16px; margin-top: 24px; }
-.login-layout .account-form input:not([type=checkbox]), .account-form > .button { min-height: 48px; }
-.password-field { position: relative; display: grid; gap: 4px; min-width: 0; }
-.password-field input:is([type=password], [type=text]) { min-height: 48px; padding-inline-end: 52px; }
-.password-toggle { display: grid; position: absolute; bottom: 2px; inset-inline-end: 2px; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: calc(var(--control-radius) - 2px); color: var(--secondary); background: transparent; }
+.account-layout { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px 16px; }
+.account-stage { width: 100%; min-width: 0; display: flex; justify-content: center; align-items: center; flex-direction: column; gap: 10px; background: transparent; }
+.account-card { width: min(100%, 440px); padding: 18px 24px; border: 1px solid var(--hairline); border-radius: var(--panel-radius); background: var(--surface); box-shadow: var(--clay-shadow-hover); }
+.register-layout .account-card { width: min(100%, 660px); padding: 16px 24px; }
+.account-brand-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--hairline); }
+.account-brand-bar .brand { font-size: 20px; }
+.account-brand-bar .brand img { width: 28px; height: 28px; }
+.theme-toggle-auth { min-height: 34px; padding: 4px 10px; font-size: .78rem; }
+.account-card h1, .auth-modal-panel h2 { color: var(--ink); font-size: clamp(20px, 2vw, 24px); line-height: 1.15; }
+.account-intro, .account-switch { color: var(--secondary); font-size: .875rem; }
+.account-intro { margin: 4px 0 0; padding-bottom: 10px; border-bottom: 1px solid var(--hairline); font-size: .84rem; line-height: 1.35; }
+.account-form { display: grid; gap: 10px; margin-top: 12px; }
+.login-layout .account-form, .auth-modal-panel[data-auth-panel="login"] .account-form { gap: 12px; margin-top: 14px; }
+.account-form label { font-size: .8125rem; gap: 3px; }
+.account-form input:not([type=checkbox]),
+.account-form select { min-height: 38px; padding: 6px 10px; font-size: .875rem; }
+.login-layout .account-form input:not([type=checkbox]),
+.auth-modal-panel[data-auth-panel="login"] .account-form input:not([type=checkbox]) { min-height: 40px; padding: 6px 12px; }
+.account-form > .button { min-height: 40px; padding: 8px 16px; }
+.password-field { position: relative; display: grid; gap: 3px; min-width: 0; }
+.password-field input:is([type=password], [type=text]) { min-height: 38px; padding-inline-end: 44px; }
+.login-layout .password-field input:is([type=password], [type=text]),
+.auth-modal-panel[data-auth-panel="login"] .password-field input:is([type=password], [type=text]) { min-height: 40px; }
+.password-toggle { display: grid; position: absolute; bottom: 2px; inset-inline-end: 2px; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: calc(var(--control-radius) - 2px); color: var(--secondary); background: transparent; }
+.login-layout .password-toggle,
+.auth-modal-panel[data-auth-panel="login"] .password-toggle { width: 36px; height: 36px; }
 .password-toggle:hover { background: var(--teal-quiet); }
-.login-options { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; }
-.login-options label, .login-help { font-size: .88rem; }
-.login-help { margin-inline-start: auto; }
-.login-help summary { cursor: pointer; color: var(--teal-accent); font-weight: 600; }
-.login-help p { max-width: 29ch; margin: 4px 0 0; color: var(--muted); }
-.demo-access-box { margin-top: 16px; padding: 12px; border-radius: var(--control-radius); background: var(--canvas); border: 1px solid var(--soft-line); font-size: .875rem; }
-.demo-access-box summary { cursor: pointer; color: var(--teal); font-weight: 600; }
-.demo-access-box p { margin: 8px 0; font-size: .82rem; }
-.demo-access-box code { padding: 2px 4px; border-radius: 4px; background: var(--surface-subtle); color: var(--teal); font-weight: 600; }
-.demo-account-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
-.account-switch { margin-top: 16px; }
-.account-switch a, .account-alt-link { color: var(--teal-accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-.account-switch a:hover, .account-alt-link:hover { color: var(--teal); }
-.account-alt-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 16px; border: 1px solid var(--hairline); border-radius: var(--control-radius); background: var(--surface); box-shadow: var(--clay-shadow); }
-.role-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 20px; }
-.role-tabs a { display: grid; align-content: center; gap: 4px; min-height: 76px; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--control-radius); transition: background-color var(--feedback), border-color var(--feedback); }
-.role-tabs a:hover { border-color: var(--teal-accent); }
-.role-tabs a[aria-current] { border-color: var(--teal-accent); background: var(--teal-quiet); }
-.role-tabs a strong { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: .9375rem; }
-.role-tabs a small { color: var(--muted); font-size: .81rem; }
+.login-options { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; }
+.login-options label { font-size: .82rem; }
+.account-switch { margin-top: 10px; text-align: center; font-size: .85rem; }
+.account-switch a, .account-alt-link, .text-link-btn { color: var(--teal-accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.account-switch a:hover, .account-alt-link:hover, .text-link-btn:hover { color: var(--teal); }
+.text-link-btn { padding: 0; border: 0; background: transparent; font: inherit; font-weight: 600; cursor: pointer; }
+.account-alt-link { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 6px 14px; font-size: .85rem; border: 1px solid var(--hairline); border-radius: var(--control-radius); background: var(--surface); box-shadow: var(--clay-shadow); }
+.role-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.role-tabs a, .role-tab-btn { display: grid; align-content: center; gap: 2px; min-height: 48px; padding: 6px 12px; border: 1px solid var(--line); border-radius: var(--control-radius); background: var(--surface); color: var(--ink); text-align: left; transition: background-color var(--feedback), border-color var(--feedback); }
+.role-tabs a:hover, .role-tab-btn:hover { border-color: var(--teal-accent); }
+.role-tabs a[aria-current], .role-tab-btn.is-active { border-color: var(--teal-accent); background: var(--teal-quiet); }
+.role-tabs a strong, .role-tab-btn strong { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: .875rem; line-height: 1.2; }
+.role-tabs a small, .role-tab-btn small { color: var(--muted); font-size: .75rem; line-height: 1.2; }
 .role-check { display: inline-flex; align-items: center; color: var(--teal-accent); }
-.account-field-grid { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.account-field-grid { display: grid; gap: 10px 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.student-meta-row { grid-column: 1 / -1; display: grid; gap: 10px 12px; grid-template-columns: minmax(0, 1.1fr) minmax(0, .85fr) minmax(0, 1.55fr); }
+#password-requirement, [data-register-hint] { font-size: .78rem; line-height: 1.3; }
 
-@media (max-width: 780px) {
-    .account-layout { display: block; }
-    .account-illustration { padding: 16px; border-inline-end: 0; border-bottom: 1px solid var(--nav-green-line); }
-    .account-story { display: none; }
-    .account-stage { padding: 20px 16px 32px; }
-}
+/* Pop-up Account Modal on index.php */
+dialog.auth-modal { width: min(calc(100vw - 24px), 440px); max-width: none; max-height: calc(100dvh - 24px); margin: auto; padding: 0; border: 1px solid var(--hairline); border-radius: var(--panel-radius); background: var(--surface); color: var(--ink); box-shadow: var(--shadow); overflow: auto; }
+dialog.auth-modal.is-register { width: min(calc(100vw - 24px), 660px); }
+dialog.auth-modal::backdrop { background: var(--backdrop-scrim); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+.auth-modal-surface { padding: 16px 24px 18px; }
+.auth-modal-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--hairline); }
+.auth-modal-brand { display: inline-flex; align-items: center; gap: 8px; font-family: var(--display); font-size: 1.15rem; font-weight: 700; color: var(--teal-deep); }
+:root[data-theme="dark"] .auth-modal-brand img { filter: brightness(0) invert(1); }
+.auth-modal-tabs { display: inline-flex; align-items: center; gap: 4px; padding: 3px; border-radius: var(--control-radius); background: var(--canvas); border: 1px solid var(--hairline); }
+.auth-modal-tab { min-height: 32px; padding: 4px 12px; border: 0; border-radius: 8px; background: transparent; color: var(--secondary); font-size: .8125rem; font-weight: 600; transition: background-color var(--feedback), color var(--feedback); }
+.auth-modal-tab:hover { color: var(--ink); }
+.auth-modal-tab.is-active { background: var(--cta-bg); color: var(--cta-ink); }
+.auth-modal-close { display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 1px solid var(--hairline); border-radius: 8px; background: var(--canvas); color: var(--secondary); transition: background-color var(--feedback), border-color var(--feedback), color var(--feedback); }
+.auth-modal-close:hover { background: var(--crimson-soft); border-color: var(--crimson); color: var(--crimson-ink); }
+.auth-modal-flash { margin-bottom: 10px; }
+.auth-modal-flash .flash { margin: 0; }
+.auth-modal-foot { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 10px; }
+.auth-modal-foot .account-switch { margin-top: 0; }
+.auth-portal-toggle { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--hairline); border-radius: 999px; background: var(--canvas); color: var(--secondary); font-size: .78rem; font-weight: 600; transition: border-color var(--feedback), color var(--feedback), background-color var(--feedback); }
+.auth-portal-toggle:hover { border-color: var(--teal); background: var(--teal-quiet); color: var(--teal-deep); }
+
 @media (max-width: 639px) {
-    .account-card { padding: 16px; }
+    .account-layout { padding: 16px; }
+    .account-card, .register-layout .account-card, .auth-modal-surface { padding: 16px; }
+    .auth-modal-header { flex-wrap: wrap; }
+    .auth-modal-tabs { order: 3; width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+    .auth-modal-tab, .auth-modal-close { min-height: 44px; }
+    .auth-modal-close { width: 44px; }
+    .student-meta-row { grid-template-columns: 1fr; }
     .account-alt-link,
     .account-form input:not([type=checkbox]),
     .account-form select,
     .account-form .button,
-    .demo-account-buttons .button { min-height: 48px; }
-    .password-toggle { bottom: 0; inset-inline-end: 0; width: 48px; height: 48px; }
+    .password-field input:is([type=password], [type=text]),
+    .auth-modal-panel[data-auth-panel="login"] .account-form input:not([type=checkbox]) { min-height: 48px; }
+    .account-form input:not([type=checkbox]),
+    .account-form select,
+    .password-field input:is([type=password], [type=text]) { font-size: 1rem; }
+    .password-toggle, .login-layout .password-toggle, .auth-modal-panel[data-auth-panel="login"] .password-toggle { bottom: 0; inset-inline-end: 0; width: 48px; height: 48px; }
 }
 @media (max-width: 460px) {
     .mobile-span-2 { grid-column: 1/-1; }

@@ -1,0 +1,100 @@
+{
+  "login_urls": {
+    "student_and_landlord": "http://localhost/WS102_DAVA/login.php",
+    "admin": "http://localhost/WS102_DAVA/login.php?portal=admin"
+  },
+  "admins": [
+    {
+      "full_name": "Kim Shanelle Dava",
+      "email": "kimshanelledava@dayon.antique.ph",
+      "password": "kimshanelledava2026",
+      "phone_number": "0917-900-4410",
+      "role": "admin"
+    }
+  ],
+  "students": [
+    {
+      "full_name": "Joshua Bautista",
+      "email": "joshua.bautista@sac.edu.ph",
+      "password": "JoshuaSAC2026!",
+      "phone_number": "0915-824-6619",
+      "role": "student",
+      "mode": "finder",
+      "school_id_number": "SAC-2024-0418",
+      "course_program": "BS Computer Science",
+      "year_level": 3
+    },
+    {
+      "full_name": "Clarisse Mendoza",
+      "email": "clarisse.mendoza@ua.edu.ph",
+      "password": "ClarisseUA2026!",
+      "phone_number": "0961-342-9078",
+      "role": "student",
+      "mode": "finder",
+      "school_id_number": "UA-2025-1182",
+      "course_program": "BS Nursing",
+      "year_level": 2
+    },
+    {
+      "full_name": "Carlo Miguel Espanola",
+      "email": "carlo.espanola@ua.edu.ph",
+      "password": "CarloUA2026!",
+      "phone_number": "0928-731-4506",
+      "role": "student",
+      "mode": "finder",
+      "school_id_number": "UA-2026-0319",
+      "course_program": "BS Hospitality Management",
+      "year_level": 1
+    },
+    {
+      "full_name": "Patricia Mae Delgado",
+      "email": "patricia.delgado@sac.edu.ph",
+      "password": "PatriciaSAC2026!",
+      "phone_number": "0917-542-8193",
+      "role": "student",
+      "mode": "active_tenant",
+      "school_id_number": "SAC-2024-0721",
+      "course_program": "BS Information Technology",
+      "year_level": 2,
+      "leased_property": "Campus View Study Pad"
+    },
+    {
+      "full_name": "Mark Angelo Soriano",
+      "email": "mark.soriano@sac.edu.ph",
+      "password": "MarkTenant2026!",
+      "phone_number": "0945-219-7730",
+      "role": "student",
+      "mode": "active_tenant",
+      "school_id_number": "SAC-2023-0892",
+      "course_program": "BS Accountancy",
+      "year_level": 4,
+      "leased_property": "Magbanua Residences & Student Boarding House"
+    }
+  ],
+  "landlords": [
+    { "full_name": "Lourdes Macavinta", "email": "lourdes.macavinta@gmail.com", "password": "LourdesPad2026!", "phone_number": "0917-612-4085", "verification_status": "verified", "property": "Campus View Study Pad", "municipality": "San Jose de Buenavista", "barangay": "Barangay 8" },
+    { "full_name": "Elena Magbanua", "email": "elena.magbanua@gmail.com", "password": "ElenaStay2026!", "phone_number": "0917-482-3190", "verification_status": "verified", "property": "Magbanua Residences & Student Boarding House", "municipality": "San Jose de Buenavista", "barangay": "Barangay 8" },
+    { "full_name": "Roberto Alojado", "email": "roberto.alojado@gmail.com", "password": "RobertoDorm2026!", "phone_number": "0928-415-7720", "verification_status": "verified", "property": "University Dorm & Suites", "municipality": "San Jose de Buenavista", "barangay": "Barangay 4" },
+    { "full_name": "Teresita Gumban", "email": "teresita.gumban@gmail.com", "password": "TeresitaBalay2026!", "phone_number": "0918-774-2391", "verification_status": "verified", "property": "Balay Central Boarding House", "municipality": "San Jose de Buenavista", "barangay": "Barangay 1" },
+    { "full_name": "Virgilio Nava", "email": "virgilio.nava@gmail.com", "password": "VirgilioACC2026!", "phone_number": "0917-309-6542", "verification_status": "verified", "property": "ACC Central Student Apartments", "municipality": "San Jose de Buenavista", "barangay": "Barangay 2" },
+    { "full_name": "Ernesto Pefianco", "email": "ernesto.pefianco@gmail.com", "password": "ErnestoLodge2026!", "phone_number": "0917-833-5104", "verification_status": "verified", "property": "San Pedro Student Lodge", "municipality": "San Jose de Buenavista", "barangay": "San Pedro" },
+    { "full_name": "Natividad Javier", "email": "natividad.javier@gmail.com", "password": "NatividadRes2026!", "phone_number": "0927-390-6612", "verification_status": "verified", "property": "Funda-Dalipe Residence", "municipality": "San Jose de Buenavista", "barangay": "Funda-Dalipe" },
+    { "full_name": "Arturo Abiera", "email": "arturo.abiera@gmail.com", "password": "ArturoLoft2026!", "phone_number": "0915-528-9410", "verification_status": "verified", "property": "Atabay Loft", "municipality": "San Jose de Buenavista", "barangay": "Atabay" },
+    { "full_name": "Remedios Moscoso", "email": "remedios.moscoso@gmail.com", "password": "RemediosHouse2026!", "phone_number": "0961-204-8375", "verification_status": "verified", "property": "Maybato Courtyard House", "municipality": "San Jose de Buenavista", "barangay": "Maybato Norte" },
+    { "full_name": "Ramon Villanueva", "email": "ramon.villanueva@gmail.com", "password": "RamonApt2026!", "phone_number": "0928-615-4402", "verification_status": "verified", "property": "Villanueva Corner Apartments", "municipality": "Sibalom", "barangay": "District I (Poblacion)" },
+    { "full_name": "Corazon Lotilla", "email": "corazon.lotilla@gmail.com", "password": "CorazonSib2026!", "phone_number": "0920-741-3389", "verification_status": "verified", "property": "Sibalom Scholars Boarding House", "municipality": "Sibalom", "barangay": "District I (Poblacion)" },
+    { "full_name": "Nestor Pacete", "email": "nestor.pacete@gmail.com", "password": "NestorCasa2026!", "phone_number": "0919-882-5140", "verification_status": "verified", "property": "Casa Sibalom Studio Apartments", "municipality": "Sibalom", "barangay": "District II (Poblacion)" },
+    { "full_name": "Erlinda Salvani", "email": "erlinda.salvani@gmail.com", "password": "ErlindaHam2026!", "phone_number": "0926-504-7198", "verification_status": "verified", "property": "Hamtic Breeze Student House", "municipality": "Hamtic", "barangay": "Poblacion 1" },
+    { "full_name": "Marites Delgado", "email": "marites.delgado@gmail.com", "password": "MaritesHouse2026!", "phone_number": "0956-739-8124", "verification_status": "pending", "property": "Delgado Family Bedspace", "municipality": "Hamtic", "barangay": "Poblacion 2" },
+    { "full_name": "Rodolfo Lim", "email": "rodolfo.lim@gmail.com", "password": "RodolfoTib2026!", "phone_number": "0917-951-2083", "verification_status": "verified", "property": "Tario-Lim Riverside Boarding House", "municipality": "Tibiao", "barangay": "Poblacion" },
+    { "full_name": "Maricel Tajanlangit", "email": "maricel.tajanlangit@gmail.com", "password": "MaricelCoast2026!", "phone_number": "0929-431-8864", "verification_status": "verified", "property": "Santa Justa Coastal Apartments", "municipality": "Tibiao", "barangay": "Santa Justa" },
+    { "full_name": "Cesar Modesto", "email": "cesar.modesto@gmail.com", "password": "CesarView2026!", "phone_number": "0918-625-4417", "verification_status": "verified", "property": "Tario-Lim View Boarding House", "municipality": "Tibiao", "barangay": "Poblacion" },
+    { "full_name": "Lilibeth Bandojo", "email": "lilibeth.bandojo@gmail.com", "password": "LilibethApt2026!", "phone_number": "0945-772-1930", "verification_status": "verified", "property": "Tibiao Coastal Student Apartments", "municipality": "Tibiao", "barangay": "Poblacion" },
+    { "full_name": "Jaime Quintana", "email": "jaime.quintana@gmail.com", "password": "JaimeBel2026!", "phone_number": "0917-264-8851", "verification_status": "verified", "property": "Belison Bayview Student Apartments", "municipality": "Belison", "barangay": "Poblacion" },
+    { "full_name": "Evelyn Sumugat", "email": "evelyn.sumugat@gmail.com", "password": "EvelynHwy2026!", "phone_number": "0927-683-4209", "verification_status": "verified", "property": "Belison Highway Boarding House", "municipality": "Belison", "barangay": "Poblacion" },
+    { "full_name": "Rogelio Estaris", "email": "rogelio.estaris@gmail.com", "password": "RogelioPat2026!", "phone_number": "0919-340-7716", "verification_status": "verified", "property": "Patnongon Heritage Student House", "municipality": "Patnongon", "barangay": "Poblacion" },
+    { "full_name": "Fe Alcazar", "email": "fe.alcazar@gmail.com", "password": "FePlaza2026!", "phone_number": "0956-418-2950", "verification_status": "verified", "property": "Patnongon Plaza Apartments", "municipality": "Patnongon", "barangay": "Poblacion" },
+    { "full_name": "Orlando Alonsagay", "email": "orlando.alonsagay@gmail.com", "password": "OrlandoCul2026!", "phone_number": "0917-780-5362", "verification_status": "verified", "property": "Culasi Mararison View Apartments", "municipality": "Culasi", "barangay": "Poblacion" },
+    { "full_name": "Danilo Ocampo", "email": "danilo.ocampo@gmail.com", "password": "DaniloStay2026!", "phone_number": "0919-642-8831", "verification_status": "pending", "property": null, "municipality": null, "barangay": null }
+  ]
+}

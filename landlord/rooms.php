@@ -6,8 +6,11 @@ require_once __DIR__ . '/_support.php';
 $landlordId = landlord_page();
 $verified = landlord_verified($landlordId);
 $properties = landlord_properties($landlordId);
+$singleProperty = count($properties) === 1 ? $properties[0] : null;
 $propertyFilter = (int) filter_input(INPUT_GET, 'property_id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-if ($propertyFilter && !in_array($propertyFilter, array_map('intval', array_column($properties, 'property_id')), true)) {
+if ($singleProperty) {
+    $propertyFilter = (int) $singleProperty['property_id'];
+} elseif ($propertyFilter && !in_array($propertyFilter, array_map('intval', array_column($properties, 'property_id')), true)) {
     $propertyFilter = 0;
 }
 $filterSql = $propertyFilter ? ' AND p.property_id = ?' : '';
@@ -37,12 +40,18 @@ $available = (int) array_sum(array_column($activeRooms, 'available_beds'));
 
 $editing = $editId ? row('SELECT r.* FROM rooms r JOIN properties p ON p.property_id = r.property_id WHERE r.room_id = ? AND p.landlord_id = ?', [$editId, $landlordId]) : null;
 $showForm = $properties && (!$rooms || isset($_GET['new']) || $editing);
-$amenities = $showForm ? rows("SELECT * FROM amenities WHERE scope = 'room' ORDER BY amenity_name") : [];
+$amenities = $showForm
+    ? ($editing
+        ? rows("SELECT * FROM amenities WHERE scope = 'room' OR amenity_id IN (SELECT amenity_id FROM room_amenities WHERE room_id = ?) ORDER BY amenity_name", [$editId])
+        : rows("SELECT * FROM amenities WHERE scope = 'room' ORDER BY amenity_name"))
+    : [];
 $selected = $editing ? array_column(rows('SELECT amenity_id FROM room_amenities WHERE room_id = ?', [$editId]), 'amenity_id') : [];
 $editingPhotos = $editing ? ($roomPhotosByRoom[(int) $editing['room_id']] ?? rows('SELECT * FROM room_images WHERE room_id = ? ORDER BY is_primary DESC, room_image_id ASC', [(int) $editing['room_id']])) : [];
 
-$pageTitle = 'Rooms, Photos & Occupancy';
-$pageDescription = 'Post rooms with multiple room photos, track live bed occupancy, and jump directly to tenant leases.';
+$pageTitle = $singleProperty ? 'Room Vacancies & Photos' : 'Rooms, Photos & Occupancy';
+$pageDescription = $singleProperty
+    ? 'Manage room vacancies, capacities, rates, and photos for ' . $singleProperty['property_name'] . '.'
+    : 'Post rooms with multiple room photos, track live bed occupancy, and jump directly to tenant leases.';
 $pageScripts = ['landlord/properties.js'];
 $pageActions = static function () use ($properties, $boardPath, $boardMore, $verified, $available): void {
     ?>
@@ -53,7 +62,15 @@ $pageActions = static function () use ($properties, $boardPath, $boardMore, $ver
 require __DIR__ . '/../includes/portal_header.php';
 ?>
 
-<?php if ($properties): ?>
+<?php if ($singleProperty): ?>
+    <div class="panel single-room-location-bar">
+        <div>
+            <strong><?= e($singleProperty['property_name']) ?></strong>
+            <span class="muted"> · Showing only room vacancies for your single property location</span>
+        </div>
+        <a class="button small secondary" href="<?= e(url('landlord/properties.php?edit=' . (int) $singleProperty['property_id'])) ?>">Edit Location &amp; Necessities</a>
+    </div>
+<?php elseif ($properties): ?>
     <form method="get" class="form-toolbar">
         <label>Property<select name="property_id"><option value="">All properties</option>
             <?php foreach ($properties as $property): ?>
@@ -183,19 +200,39 @@ require __DIR__ . '/../includes/portal_header.php';
         <?= csrf_field() ?>
         <input type="hidden" name="operation" value="save"><input type="hidden" name="room_id" value="<?= e($editing['room_id'] ?? '') ?>">
         <input type="hidden" name="property_filter" value="<?= $propertyFilter ?>">
-        <label class="form-field">Property<select name="property_id" required <?= $editing ? 'disabled' : '' ?>><option value="">Choose property</option>
-            <?php foreach ($properties as $property): ?><option value="<?= e($property['property_id']) ?>" <?= ($editing['property_id'] ?? $propertyFilter) == $property['property_id'] ? 'selected' : '' ?>><?= e($property['property_name']) ?></option><?php endforeach; ?>
-        </select></label>
+        <?php if ($singleProperty): ?>
+            <input type="hidden" name="property_id" value="<?= (int) ($editing['property_id'] ?? $singleProperty['property_id']) ?>">
+        <?php else: ?>
+            <label class="form-field">Property<select name="property_id" required <?= $editing ? 'disabled' : '' ?>><option value="">Choose property</option>
+                <?php foreach ($properties as $property): ?><option value="<?= e($property['property_id']) ?>" <?= ($editing['property_id'] ?? $propertyFilter) == $property['property_id'] ? 'selected' : '' ?>><?= e($property['property_name']) ?></option><?php endforeach; ?>
+            </select></label>
+        <?php endif; ?>
         <label class="form-field">Room number or label<input name="room_number" maxlength="30" required value="<?= e($editing['room_number'] ?? '') ?>" placeholder="e.g. Room 101, Unit A"></label>
         <label class="form-field">Floor<input type="number" name="floor_number" min="0" max="255" required value="<?= e($editing['floor_number'] ?? 1) ?>"></label>
         <label class="form-field">Room type<select name="room_type"><?php foreach (['solo', 'shared', 'studio'] as $type): ?><option value="<?= e($type) ?>" <?= ($editing['room_type'] ?? 'shared') === $type ? 'selected' : '' ?>><?= e(ucfirst($type)) ?></option><?php endforeach; ?></select></label>
-        <label class="form-field">Bed capacity<input type="number" name="max_capacity" min="1" max="255" required value="<?= e($editing['max_capacity'] ?? 1) ?>"></label>
+        <label class="form-field">Can accommodate (persons / beds)<input type="number" name="max_capacity" min="1" max="255" required value="<?= e($editing['max_capacity'] ?? 1) ?>"></label>
         <label class="form-field">Monthly rate per bed (₱)<input type="number" name="monthly_rate_per_bed" min="0.01" step="0.01" max="99999999.99" required value="<?= e($editing['monthly_rate_per_bed'] ?? '') ?>"></label>
         <label class="form-field">Room status<select name="is_active"><option value="1">Active</option><option value="0" <?= isset($editing['is_active']) && !$editing['is_active'] ? 'selected' : '' ?>>Inactive</option></select></label>
         <label class="form-field span-2">Room description (optional)<textarea name="description" maxlength="500" rows="2" placeholder="Describe bed setup, ventilation, study desk, or included fixtures..."><?= e($editing['description'] ?? '') ?></textarea></label>
-        <fieldset class="span-2"><legend>Room amenities</legend><div class="actions">
-            <?php foreach ($amenities as $amenity): ?><label><input name="amenities[]" type="checkbox" value="<?= e($amenity['amenity_id']) ?>" <?= in_array($amenity['amenity_id'], $selected) ? 'checked' : '' ?>> <?= e($amenity['amenity_name']) ?></label><?php endforeach; ?>
-        </div></fieldset>
+        <fieldset class="span-2 amenity-picker" data-custom-amenities>
+            <legend>Room amenities</legend>
+            <div class="amenity-pill-grid" data-amenity-grid>
+                <?php foreach ($amenities as $amenity): ?>
+                    <label class="amenity-pill-option">
+                        <input name="amenities[]" type="checkbox" value="<?= e($amenity['amenity_id']) ?>" <?= in_array($amenity['amenity_id'], $selected) ? 'checked' : '' ?>>
+                        <span><?= e($amenity['amenity_name']) ?></span>
+                    </label>
+                <?php endforeach; ?>
+            </div>
+            <div class="custom-amenity-adder">
+                <label class="form-field custom-amenity-input-wrap">
+                    <span class="visually-hidden">Add a custom room amenity</span>
+                    <input type="text" name="custom_amenity_pending" maxlength="80" data-custom-amenity-input placeholder="Add your own room amenity (e.g. Mini Fridge, Blackout Curtains, Reading Lamp)...">
+                </label>
+                <button type="button" class="button small secondary" data-add-custom-amenity><?= icon('plus') ?> Add Amenity</button>
+            </div>
+            <p class="muted custom-amenity-hint" data-custom-amenity-feedback>Type custom room amenities and press Enter or click Add Amenity (comma-separated supported).</p>
+        </fieldset>
         <div class="span-2">
             <div class="upload-dropzone" data-multi-dropzone>
                 <input id="room-photos-input" type="file" name="room_photos[]" accept="image/jpeg,image/png,image/webp" multiple data-multi-photo-input>

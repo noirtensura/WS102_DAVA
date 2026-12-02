@@ -7,7 +7,7 @@ $student = require_role('student');
 $profile = row('SELECT school_id_number, course_program, year_level FROM student_profiles WHERE student_id = ?', [$student['user_id']]);
 $contacts = rows('SELECT * FROM emergency_contacts WHERE student_id = ? ORDER BY contact_id', [$student['user_id']]);
 $pageTitle = 'My profile';
-$pageDescription = 'Update your school details and emergency contacts.';
+$pageDescription = 'Update your school details, emergency contacts, and account settings.';
 require __DIR__ . '/../includes/portal_header.php';
 ?>
 
@@ -73,5 +73,7 @@ require __DIR__ . '/../includes/portal_header.php';
         </form>
     </section>
 </div>
+
+<?php require __DIR__ . '/../includes/account_deletion_section.php'; ?>
 
 <?php require __DIR__ . '/../includes/portal_footer.php'; ?>

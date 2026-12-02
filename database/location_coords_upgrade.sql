@@ -90,11 +90,11 @@ UPDATE barangays SET latitude = 10.7940, longitude = 122.0350 WHERE municipality
 
 -- 4. Barangay coordinates — Hamtic
 SET @ham = (SELECT municipality_id FROM municipalities WHERE municipality_name = 'Hamtic' AND province_name = 'Antique');
-UPDATE barangays SET latitude = 10.7025, longitude = 121.9815 WHERE municipality_id = @ham AND barangay_name = 'Poblacion 1';
-UPDATE barangays SET latitude = 10.7038, longitude = 121.9830 WHERE municipality_id = @ham AND barangay_name = 'Poblacion 2';
-UPDATE barangays SET latitude = 10.7010, longitude = 121.9800 WHERE municipality_id = @ham AND barangay_name = 'Poblacion 3';
-UPDATE barangays SET latitude = 10.7045, longitude = 121.9795 WHERE municipality_id = @ham AND barangay_name = 'Poblacion 4';
-UPDATE barangays SET latitude = 10.7000, longitude = 121.9835 WHERE municipality_id = @ham AND barangay_name = 'Poblacion 5';
+UPDATE barangays SET latitude = 10.7007, longitude = 121.9776 WHERE municipality_id = @ham AND barangay_name = 'Poblacion 1';
+UPDATE barangays SET latitude = 10.6993, longitude = 121.9794 WHERE municipality_id = @ham AND barangay_name = 'Poblacion 2';
+UPDATE barangays SET latitude = 10.7031, longitude = 121.9818 WHERE municipality_id = @ham AND barangay_name = 'Poblacion 3';
+UPDATE barangays SET latitude = 10.7025, longitude = 121.9852 WHERE municipality_id = @ham AND barangay_name = 'Poblacion 4';
+UPDATE barangays SET latitude = 10.7045, longitude = 121.9875 WHERE municipality_id = @ham AND barangay_name = 'Poblacion 5';
 UPDATE barangays SET latitude = 10.7180, longitude = 121.9690 WHERE municipality_id = @ham AND barangay_name = 'Guintas';
 UPDATE barangays SET latitude = 10.7250, longitude = 121.9595 WHERE municipality_id = @ham AND barangay_name = 'Malandog';
 UPDATE barangays SET latitude = 10.6920, longitude = 121.9890 WHERE municipality_id = @ham AND barangay_name = 'Piape I';
@@ -208,7 +208,7 @@ SELECT
     'Poblacion 1, Hamtic',
     'University of Antique – Hamtic Campus',
     'Near UA Hamtic Gate & Hamtic Public Plaza',
-    10.7030, 121.9814, 250,
+    10.7008, 121.9778, 250,
     'all', 0,
     'included', 'shared', 'free', '1 month advance only', 'Cash,GCash',
     'approved', 1, CURRENT_TIMESTAMP, 0

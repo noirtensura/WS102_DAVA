@@ -11,7 +11,7 @@ $reason = student_post_text('reason');
 
 if (!student_visible_property($propertyId)) {
     flash('error', 'This listing is no longer available.');
-    redirect('index.php');
+    redirect('student/find_housing.php');
 }
 
 try {

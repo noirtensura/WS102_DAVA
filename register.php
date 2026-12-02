@@ -17,27 +17,16 @@ require __DIR__ . '/includes/document_head.php';
 <body class="account-body">
 <a class="skip-link" href="#main">Skip to content</a>
 <main id="main" class="account-layout register-layout">
-    <section class="account-illustration">
-        <div class="account-brand-bar">
-            <?php require __DIR__ . '/includes/brand.php'; ?>
-            <?= theme_toggle_button('theme-toggle-auth') ?>
-        </div>
-        <div class="account-story">
-            <h2><?= e($role === 'landlord' ? 'List your boarding house or apartment' : 'Find housing near your campus') ?></h2>
-            <p><?= $role === 'landlord'
-                ? 'Post photos, choose which necessities and house info to show, and optionally add local Antique permits.'
-                : 'Bookmark boarding houses & apartments, compare options side by side, and track rent across ' . e(DAYON_PROVINCE) . '.' ?></p>
-            <ol class="signup-steps">
-                <li aria-current="step"><span class="step-dot" aria-hidden="true">1</span><span>Create a free account</span></li>
-                <li><span class="step-dot" aria-hidden="true">2</span><span><?= e($role === 'landlord' ? 'Post property details and photos' : 'Browse and save listings') ?></span></li>
-                <li><span class="step-dot" aria-hidden="true">3</span><span><?= e($role === 'landlord' ? 'Add rooms and optional Antique permits' : 'Visit, reserve, and track rent') ?></span></li>
-            </ol>
-            <div class="signup-location"><?= icon('shield') ?><span><?= $role === 'landlord' ? 'No business permit required to list<br>Optional Antique permits earn trust badges' : 'Admin-reviewed boarding houses &amp; apartments<br>' . e(DAYON_PROVINCE_LABEL) ?></span></div>
-        </div>
-    </section>
     <div class="account-stage">
         <section class="account-card">
+            <div class="account-brand-bar">
+                <?php require __DIR__ . '/includes/brand.php'; ?>
+                <?= theme_toggle_button('theme-toggle-auth') ?>
+            </div>
             <h1>Create your Dayon account</h1>
+            <p class="account-intro"><?= $role === 'landlord'
+                ? 'Set up your boarding house or apartment, room vacancies, and photos across ' . e(DAYON_PROVINCE) . '.'
+                : 'Bookmark boarding houses &amp; apartments, compare options, and request rooms across ' . e(DAYON_PROVINCE) . '.' ?></p>
             <?php require __DIR__ . '/includes/flash.php'; ?>
             <nav class="role-tabs" aria-label="Choose account type">
                 <?php foreach (['student' => ['Student or tenant', 'Save listings and request rooms'], 'landlord' => ['Landlord or owner', 'Post boarding houses and apartments']] as $value => [$label, $sub]): ?>
@@ -57,16 +46,18 @@ require __DIR__ . '/includes/document_head.php';
                     <label class="mobile-span-2">Email address<input name="email" value="<?= e($old['email'] ?? '') ?>" type="email" maxlength="150" autocomplete="email" required></label>
                     <label class="mobile-span-2">Mobile number<input name="phone_number" value="<?= e($old['phone_number'] ?? '') ?>" type="tel" maxlength="20" autocomplete="tel" placeholder="09XX XXX XXXX" required></label>
                     <?php if ($role === 'student'): ?>
-                        <label>Student ID<input name="school_id_number" value="<?= e($old['school_id_number'] ?? '') ?>" maxlength="50" required></label>
-                        <label>Year level
-                            <select name="year_level" required>
-                                <option value="">Select year</option>
-                                <?php for ($year = 1; $year <= 6; $year++): ?>
-                                    <option value="<?= $year ?>"<?= (int) ($old['year_level'] ?? 0) === $year ? ' selected' : '' ?>>Year <?= $year ?></option>
-                                <?php endfor; ?>
-                            </select>
-                        </label>
-                        <label class="span-2">Course or program<input name="course_program" value="<?= e($old['course_program'] ?? '') ?>" maxlength="120" placeholder="e.g. BS Information Technology" required></label>
+                        <div class="student-meta-row">
+                            <label>Student ID<input name="school_id_number" value="<?= e($old['school_id_number'] ?? '') ?>" maxlength="50" required></label>
+                            <label>Year level
+                                <select name="year_level" required>
+                                    <option value="">Select year</option>
+                                    <?php for ($year = 1; $year <= 6; $year++): ?>
+                                        <option value="<?= $year ?>"<?= (int) ($old['year_level'] ?? 0) === $year ? ' selected' : '' ?>>Year <?= $year ?></option>
+                                    <?php endfor; ?>
+                                </select>
+                            </label>
+                            <label>Course or program<input name="course_program" value="<?= e($old['course_program'] ?? '') ?>" maxlength="120" placeholder="e.g. BS Information Technology" required></label>
+                        </div>
                     <?php endif; ?>
                     <?php foreach (['password' => 'Password', 'confirmation' => 'Confirm password'] as $field => $label): ?>
                         <div class="password-field mobile-span-2">
@@ -82,7 +73,6 @@ require __DIR__ . '/includes/document_head.php';
                 <button class="button wide" type="submit">Create <?= e($role === 'landlord' ? 'landlord' : 'student') ?> account</button>
             </form>
             <p class="account-switch">Already have an account? <a href="<?= e(url('login.php' . ($next ? '?next=' . rawurlencode($next) : ''))) ?>">Log in</a></p>
-            <p class="account-switch"><a href="<?= e(url('onboarding.php?role=' . $role)) ?>">View the <?= e($role) ?> walkthrough</a></p>
         </section>
     </div>
 </main>

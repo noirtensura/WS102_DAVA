@@ -30,24 +30,27 @@ $pendingLandlords = rows("SELECT l.landlord_id, CONCAT(u.first_name, ' ', u.last
     WHERE l.verification_status = 'pending' ORDER BY u.created_at DESC LIMIT 6");
 
 $pendingProperties = rows("SELECT p.property_id, p.property_name, p.property_type, p.updated_at, b.barangay_name, m.municipality_name,
-    CONCAT(u.first_name, ' ', u.last_name) AS owner_name, lp.verification_status AS owner_status, u.account_status,
+    CONCAT(u.first_name, ' ', u.last_name) AS owner_name, u.email AS owner_email, lp.verification_status AS owner_status, u.account_status,
     (SELECT COUNT(*) FROM property_images pi WHERE pi.property_id = p.property_id) AS photo_count,
     (SELECT COUNT(*) FROM rooms r WHERE r.property_id = p.property_id AND r.is_active = 1) AS active_rooms
     FROM properties p JOIN landlord_profiles lp USING (landlord_id) JOIN users u ON u.user_id = p.landlord_id
     JOIN barangays b USING (barangay_id) JOIN municipalities m USING (municipality_id)
-    WHERE p.approval_status = 'pending' ORDER BY p.updated_at DESC LIMIT 6");
+    WHERE p.approval_status IN ('pending', 'revision_requested') ORDER BY p.updated_at DESC LIMIT 6");
 
-$pendingPermits = rows("SELECT pm.*, CONCAT(u.first_name, ' ', u.last_name) AS landlord_name, p.property_name
+$pendingPermits = rows("SELECT pm.*, CONCAT(u.first_name, ' ', u.last_name) AS landlord_name, u.email AS landlord_email, p.property_name
     FROM landlord_permits pm JOIN users u ON u.user_id = pm.landlord_id
     LEFT JOIN properties p ON p.property_id = pm.property_id
     WHERE pm.verification_status = 'submitted' ORDER BY pm.created_at DESC LIMIT 6");
 
-$pendingTotal = count($pendingLandlords) + count($pendingProperties) + count($pendingPermits);
-$activity = rows("SELECT a.action_type, a.details, a.created_at, CONCAT(u.first_name, ' ', u.last_name) AS actor
-    FROM audit_logs a JOIN users u ON u.user_id = a.actor_id ORDER BY a.log_id DESC LIMIT 6");
+$pendingTotal = (int) scalar("SELECT
+    (SELECT COUNT(*) FROM landlord_profiles WHERE verification_status = 'pending')
+    + (SELECT COUNT(*) FROM properties WHERE approval_status IN ('pending', 'revision_requested'))
+    + (SELECT COUNT(*) FROM landlord_permits WHERE verification_status = 'submitted')");
+$activity = rows("SELECT a.action_type, a.details, a.created_at, COALESCE(CONCAT(u.first_name, ' ', u.last_name), 'Deleted account') AS actor
+    FROM audit_logs a LEFT JOIN users u ON u.user_id = a.actor_id ORDER BY a.log_id DESC LIMIT 6");
 
-$pageTitle = 'Admin Control Center';
-$pageDescription = 'Moderate boarding houses & apartments, verify landlords and optional Antique permits, and oversee platform health.';
+$pageTitle = 'Admin control center';
+$pageDescription = 'Moderate boarding houses and apartments, verify landlords and permits, and oversee platform health';
 $pageActions = static function () use ($flaggedReports, $administrator): void {
     ?>
     <a class="button secondary small" href="<?= e(url('admin/reports.php')) ?>"><?= icon('report') ?> <?= $flaggedReports ?> Open <?= $flaggedReports === 1 ? 'Report' : 'Reports' ?></a>
@@ -77,8 +80,8 @@ require __DIR__ . '/../includes/portal_header.php';
             <p>Review local documents such as barangay clearances, mayor's permits, and fire safety certificates. Verified documents display a <strong>Permits on File</strong> badge.</p>
         </article>
         <article>
-            <h3>4. Manage users, areas, and reports</h3>
-            <p>Manage accounts, amenities, and Antique barangays. Resolve student reports and review the audit log.</p>
+            <h3>4. Manage users and reports</h3>
+            <p>Manage user accounts, resolve student reports, inspect housing operations, and review the audit log.</p>
         </article>
     </div>
 </details>
@@ -100,7 +103,7 @@ require __DIR__ . '/../includes/portal_header.php';
     </div>
 
     <?php if (!$pendingTotal): ?>
-        <p class="empty-state">All caught up! There are no pending landlords, listings, or permits right now.</p>
+        <p class="empty-state">All caught up. No pending landlords, listings, or permits right now.</p>
     <?php else: ?>
         <?php if ($pendingProperties): ?>
             <h3>Pending Boarding Houses &amp; Apartments</h3>
@@ -119,13 +122,23 @@ require __DIR__ . '/../includes/portal_header.php';
                                     <input type="hidden" name="operation" value="property">
                                     <input type="hidden" name="id" value="<?= (int) $prop['property_id'] ?>">
                                     <input type="hidden" name="return_to" value="overview">
-                                    <?php if ($prop['account_status'] === 'active'): ?>
-                                        <button class="button small approve" name="status" value="<?= $prop['owner_status'] === 'verified' ? 'approved' : 'approve_and_verify' ?>">
-                                            <?= $prop['owner_status'] === 'verified' ? 'Approve &amp; Publish' : 'Verify Owner &amp; Publish' ?>
-                                        </button>
+                                    <?php if ($prop['account_status'] !== 'suspended'): ?>
+                                        <button class="button small approve" name="status" value="<?= $prop['owner_status'] === 'verified' ? 'approved' : 'approve_and_verify' ?>"
+                                            data-confirm="Approve and publish <?= e($prop['property_name']) ?> for students?"
+                                            data-confirm-title="Approve listing?"
+                                            data-confirm-label="Approve"
+                                            data-confirm-cancel="Cancel"
+                                            data-confirm-tone="primary"><?= icon('check') ?> Approve</button>
                                     <?php endif; ?>
-                                    <button class="button small secondary" name="status" value="revision_requested">Needs Edits</button>
-                                    <button class="button small reject" name="status" value="rejected">Reject</button>
+                                    <button class="button small reject" name="status" value="rejected"
+                                        data-confirm="Enter the reason for rejecting <?= e($prop['property_name']) ?>."
+                                        data-confirm-title="Reject listing?"
+                                        data-confirm-label="Reject &amp; Send Email"
+                                        data-confirm-cancel="Cancel"
+                                        data-confirm-tone="danger"
+                                        data-confirm-require-reason="1"
+                                        data-confirm-reason-label="Rejection reason (required)"
+                                        data-confirm-recipient="<?= e($prop['owner_name'] . ' (' . $prop['owner_email'] . ')') ?>">Reject</button>
                                 </form>
                             </td>
                         </tr>
@@ -150,10 +163,23 @@ require __DIR__ . '/../includes/portal_header.php';
                                     <input type="hidden" name="operation" value="verification">
                                     <input type="hidden" name="id" value="<?= (int) $ll['landlord_id'] ?>">
                                     <input type="hidden" name="return_to" value="overview">
-                                    <?php if ($ll['account_status'] === 'active'): ?>
-                                        <button class="button small approve" name="status" value="verified">Approve Landlord</button>
+                                    <?php if ($ll['account_status'] !== 'suspended'): ?>
+                                        <button class="button small approve" name="status" value="verified"
+                                            data-confirm="Approve and verify landlord account for <?= e($ll['full_name']) ?>?"
+                                            data-confirm-title="Approve landlord?"
+                                            data-confirm-label="Approve"
+                                            data-confirm-cancel="Cancel"
+                                            data-confirm-tone="primary"><?= icon('check') ?> Approve</button>
                                     <?php endif; ?>
-                                    <button class="button small reject" name="status" value="rejected">Reject</button>
+                                    <button class="button small reject" name="status" value="rejected"
+                                        data-confirm="Enter the reason for rejecting <?= e($ll['full_name']) ?>'s landlord verification."
+                                        data-confirm-title="Reject landlord?"
+                                        data-confirm-label="Reject &amp; Send Email"
+                                        data-confirm-cancel="Cancel"
+                                        data-confirm-tone="danger"
+                                        data-confirm-require-reason="1"
+                                        data-confirm-reason-label="Rejection reason (required)"
+                                        data-confirm-recipient="<?= e($ll['full_name'] . ' (' . $ll['email'] . ')') ?>">Reject</button>
                                 </form>
                             </td>
                         </tr>
@@ -182,8 +208,21 @@ require __DIR__ . '/../includes/portal_header.php';
                                     <input type="hidden" name="operation" value="permit">
                                     <input type="hidden" name="id" value="<?= (int) $pm['permit_id'] ?>">
                                     <input type="hidden" name="return_to" value="overview">
-                                    <button class="button small approve" name="status" value="verified">Verify Badge</button>
-                                    <button class="button small reject" name="status" value="rejected">Reject</button>
+                                    <button class="button small approve" name="status" value="verified"
+                                        data-confirm="Approve <?= e(permit_label($pm)) ?> for <?= e($pm['landlord_name']) ?> and enable its public trust badge?"
+                                        data-confirm-title="Approve permit?"
+                                        data-confirm-label="Approve"
+                                        data-confirm-cancel="Cancel"
+                                        data-confirm-tone="primary"><?= icon('check') ?> Approve</button>
+                                    <button class="button small reject" name="status" value="rejected"
+                                        data-confirm="Enter the reason for rejecting <?= e(permit_label($pm)) ?> submitted by <?= e($pm['landlord_name']) ?>."
+                                        data-confirm-title="Reject permit?"
+                                        data-confirm-label="Reject &amp; Send Email"
+                                        data-confirm-cancel="Cancel"
+                                        data-confirm-tone="danger"
+                                        data-confirm-require-reason="1"
+                                        data-confirm-reason-label="Rejection reason (required)"
+                                        data-confirm-recipient="<?= e($pm['landlord_name'] . ' (' . $pm['landlord_email'] . ')') ?>">Reject</button>
                                 </form>
                             </td>
                         </tr>
@@ -196,7 +235,7 @@ require __DIR__ . '/../includes/portal_header.php';
     <div class="actions panel-actions-bottom">
         <a class="button small secondary" href="<?= e(url('admin/verifications.php')) ?>">All Landlords &amp; Permits</a>
         <a class="button small secondary" href="<?= e(url('admin/properties.php')) ?>">All Property Approvals</a>
-        <a class="button small secondary" href="<?= e(url('admin/catalogs.php')) ?>">Manage Amenities &amp; Areas</a>
+        <a class="button small secondary" href="<?= e(url('admin/users.php')) ?>">Manage User Accounts</a>
     </div>
 </section>
 
@@ -207,7 +246,7 @@ require __DIR__ . '/../includes/portal_header.php';
             <p class="muted">Occupancy statistics appear when properties have active rooms.</p>
         <?php else: ?>
             <div class="area-chart">
-                <?php foreach ($areas as $index => $area): $rate = (float) $area['occupied'] / (float) $area['capacity'] * 100; ?>
+                <?php foreach ($areas as $index => $area): $rate = (float) $area['capacity'] > 0 ? ((float) $area['occupied'] / (float) $area['capacity'] * 100) : 0.0; ?>
                     <div>
                         <label for="area-<?= $index ?>"><?= e($area['area_label']) ?></label>
                         <progress id="area-<?= $index ?>" value="<?= e($rate) ?>" max="100" title="<?= (int) $area['occupied'] ?> of <?= (int) $area['capacity'] ?> beds occupied"></progress>

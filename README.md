@@ -5,19 +5,19 @@ Dayon is a PHP and MariaDB web application for finding student **boarding houses
 ## Run on XAMPP
 
 1. Start Apache and MySQL in the XAMPP Control Panel.
-2. For a fresh installation, import [dayon_db.sql](database/dayon_db.sql), then [dayon_demo.sql](database/dayon_demo.sql), [antique_upgrade.sql](database/antique_upgrade.sql), [location_coords_upgrade.sql](database/location_coords_upgrade.sql), [realistic_seed.sql](database/realistic_seed.sql), and [room_photos_antique_upgrade.sql](database/room_photos_antique_upgrade.sql) in phpMyAdmin.
-3. For an existing `dayon_db` installation, import [antique_upgrade.sql](database/antique_upgrade.sql), [location_coords_upgrade.sql](database/location_coords_upgrade.sql), and [room_photos_antique_upgrade.sql](database/room_photos_antique_upgrade.sql) to add per-room photo galleries, boarding house/apartment types across Antique, flexible optional necessities, optional Antique permits, bookmark notes, and Antique-wide coordinates.
-4. Open [Dayon](http://localhost/WS102_DAVA/) to start the student or landlord walkthrough. Choose **Find housing** to open the public finder.
+2. For a fresh installation, import [dayon_db.sql](database/dayon_db.sql), [dayon_demo.sql](database/dayon_demo.sql), [antique_upgrade.sql](database/antique_upgrade.sql), [location_coords_upgrade.sql](database/location_coords_upgrade.sql), [realistic_seed.sql](database/realistic_seed.sql), [room_photos_antique_upgrade.sql](database/room_photos_antique_upgrade.sql), [migration_hamtic_poblacion_coords.sql](database/migration_hamtic_poblacion_coords.sql), and [migration_remove_demo_accounts.sql](database/migration_remove_demo_accounts.sql) in phpMyAdmin.
+3. For an existing `dayon_db` installation, run [migration_hamtic_poblacion_coords.sql](database/migration_hamtic_poblacion_coords.sql) and [migration_remove_demo_accounts.sql](database/migration_remove_demo_accounts.sql) to remove all legacy `@dayon.test` accounts and assign individual realistic Antique owner & student accounts.
+4. Open [Dayon](http://localhost/WS102_DAVA/) to browse the public finder, or sign in via `login.php` to enter your Student, Landlord, or Admin portal.
 
-## Demo Accounts (`DayonDemo2026!`)
+## Real Account Credentials
 
-| Role | Email | Purpose |
-| --- | --- | --- |
-| Student Finder | `student@dayon.test` | Browse, bookmark with personal notes, compare up to 4 listings, and request visits/bed holds |
-| Active Tenant | `tenant@dayon.test` | View active lease, bills, receipts, maintenance requests, and advisories |
-| Verified Landlord | `owner@dayon.test` | Post properties & multiple photos, manage rooms, optional Antique permits, leases, and billing |
-| New Landlord | `pending@dayon.test` | Try posting a property immediately without requiring a business permit |
-| Administrator | `admin@dayon.test` | Sign in via **Admin Portal** (`login.php?portal=admin`) |
+All sample demo accounts (`@dayon.test`) have been removed. Complete realistic Antique account credentials (Administrators, Students, Tenants, and 24 individual Landlords) are stored in the [demo_credentials/](demo_credentials/README.md) folder:
+
+- [demo_credentials/README.md](demo_credentials/README.md) — Quick-start table & login URLs
+- [demo_credentials/student_credentials.md](demo_credentials/student_credentials.md) — Student finders & active tenants
+- [demo_credentials/landlord_credentials.md](demo_credentials/landlord_credentials.md) — Individual Antique landlords (1 property per owner)
+- [demo_credentials/admin_credentials.md](demo_credentials/admin_credentials.md) — Platform administrators
+- [demo_credentials/all_accounts.json](demo_credentials/all_accounts.json) — Machine-readable JSON catalog
 
 ## Key Capabilities
 

@@ -1,3 +1,5 @@
 /uploads/*
 !/uploads/.htaccess
+/storage/mail_outbox/*
+!/storage/mail_outbox/.htaccess
 .env

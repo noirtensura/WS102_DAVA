@@ -60,6 +60,17 @@ CREATE TABLE landlord_profiles (
     CONSTRAINT fk_landlord_verifier FOREIGN KEY (verified_by) REFERENCES users(user_id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
+CREATE TABLE account_deletion_codes (
+    code_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT UNSIGNED NOT NULL,
+    code_hash VARCHAR(255) NOT NULL,
+    attempts TINYINT UNSIGNED NOT NULL DEFAULT 0,
+    expires_at DATETIME NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_deletion_code_user (user_id, expires_at),
+    CONSTRAINT fk_deletion_code_user FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 -- ============================================================================
 -- 2. NORMALIZED LOCATIONS, PROPERTIES & ROOMS
 -- ============================================================================
@@ -350,6 +361,9 @@ CREATE TABLE maintenance_requests (
     description TEXT NOT NULL,
     photo_path VARCHAR(255) NULL,
     priority ENUM('low', 'medium', 'high') NOT NULL DEFAULT 'medium',
+    notified_email VARCHAR(191) NULL,
+    email_status ENUM('pending', 'sent', 'queued_local', 'failed') NOT NULL DEFAULT 'pending',
+    email_sent_at TIMESTAMP NULL,
     ticket_status ENUM('open', 'in_progress', 'resolved', 'closed') NOT NULL DEFAULT 'open',
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     resolved_at TIMESTAMP NULL,
@@ -380,14 +394,14 @@ CREATE TABLE reports (
 
 CREATE TABLE audit_logs (
     log_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    actor_id BIGINT UNSIGNED NOT NULL,
+    actor_id BIGINT UNSIGNED NULL,
     action_type VARCHAR(80) NOT NULL,
     target_table VARCHAR(60) NOT NULL,
     target_id BIGINT UNSIGNED NOT NULL,
     details TEXT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_audit_actor_time (actor_id, created_at),
-    CONSTRAINT fk_audit_actor FOREIGN KEY (actor_id) REFERENCES users(user_id)
+    CONSTRAINT fk_audit_actor FOREIGN KEY (actor_id) REFERENCES users(user_id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
 -- ============================================================================

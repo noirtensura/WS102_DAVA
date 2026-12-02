@@ -7,7 +7,10 @@ $email = trim((string) filter_input(INPUT_POST, 'email', FILTER_UNSAFE_RAW));
 $password = (string) filter_input(INPUT_POST, 'password', FILTER_UNSAFE_RAW);
 $adminMode = ($_POST['portal'] ?? '') === 'admin';
 $next = $adminMode ? '' : post_login_path((string) filter_input(INPUT_POST, 'next', FILTER_UNSAFE_RAW));
-$loginRedirect = 'login.php' . ($adminMode ? '?portal=admin' : ($next ? '?next=' . rawurlencode($next) : ''));
+$fromModal = ($_POST['auth_modal'] ?? '') === '1';
+$loginRedirect = $fromModal
+    ? 'index.php?auth=login' . ($adminMode ? '&portal=admin' : ($next ? '&next=' . rawurlencode($next) : ''))
+    : 'login.php' . ($adminMode ? '?portal=admin' : ($next ? '?next=' . rawurlencode($next) : ''));
 
 // Abuse-aware session throttle (max 5 failed attempts within a 60-second window)
 $now = time();
@@ -42,4 +45,5 @@ unset($_SESSION['csrf'], $_SESSION['login_throttle']);
 $_SESSION['user_id'] = (int) $account['user_id'];
 $_SESSION['role_name'] = $account['role_name'];
 $_SESSION['full_name'] = $account['first_name'] . ' ' . $account['last_name'];
-redirect($next ?: dashboard_path($account['role_name']));
+$roleNext = ($next !== '' && (!str_starts_with($next, 'student/') || $account['role_name'] === 'student')) ? $next : '';
+redirect($roleNext ?: dashboard_path($account['role_name']));

@@ -78,6 +78,14 @@ function url(string $path = ''): string
     return $base . '/' . ltrim($path, '/');
 }
 
+function asset_url(string $path): string
+{
+    $clean = ltrim($path, '/');
+    $full = APP_ROOT . '/' . $clean;
+    $version = is_file($full) ? (int) filemtime($full) : 0;
+    return url($clean) . ($version > 0 ? '?v=' . $version : '');
+}
+
 function redirect(string $path = ''): never
 {
     header('Location: ' . url($path), true, 303);
@@ -86,12 +94,14 @@ function redirect(string $path = ''): never
 
 function abort_request(int $status, string $message): never
 {
+    global $user;
+    $backPath = !empty($user['role_name']) ? (dashboard_path((string) $user['role_name']) ?: 'index.php') : 'index.php';
     http_response_code($status);
     header('Content-Type: text/html; charset=UTF-8');
     echo '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">';
     echo '<title>Dayon</title><script src="' . e(url('assets/js/theme-init.js')) . '"></script><link rel="stylesheet" href="' . e(url('assets/css/style.css')) . '">';
     echo '<main class="container error-page"><h1>' . e($status) . '</h1><p>' . e($message) . '</p>';
-    echo '<a class="button" href="' . e(url()) . '">Back to Dayon</a></main></html>';
+    echo '<a class="button" href="' . e(url($backPath)) . '">Back to Dayon</a></main></html>';
     exit;
 }
 
@@ -214,7 +224,17 @@ function student_bookmark_count(?array $account): int
 
 function flash(string $type, string $message): void
 {
-    $_SESSION['flash'][] = ['type' => $type, 'message' => $message];
+    $cleanMessage = trim($message);
+    if ($cleanMessage === '') {
+        return;
+    }
+    $existing = $_SESSION['flash'] ?? [];
+    foreach ($existing as $item) {
+        if (($item['type'] ?? '') === $type && trim((string) ($item['message'] ?? '')) === $cleanMessage) {
+            return;
+        }
+    }
+    $_SESSION['flash'][] = ['type' => $type, 'message' => $cleanMessage];
 }
 
 function audit(int $actorId, string $action, string $table, int $targetId, ?string $details = null): void
@@ -228,8 +248,18 @@ function audit(int $actorId, string $action, string $table, int $targetId, ?stri
 function active_lease(int $studentId): ?array
 {
     return row(
-        "SELECT l.*, r.room_number, r.room_type, p.property_id, p.property_name, p.street_address
-         FROM leases l JOIN rooms r USING (room_id) JOIN properties p USING (property_id)
+        "SELECT l.*, r.room_number, r.room_type,
+                p.property_id, p.property_name, p.street_address, p.landlord_id,
+                b.barangay_name, m.municipality_name,
+                owner.email AS landlord_email,
+                owner.phone_number AS landlord_phone,
+                CONCAT(owner.first_name, ' ', owner.last_name) AS landlord_name
+         FROM leases l
+         JOIN rooms r USING (room_id)
+         JOIN properties p USING (property_id)
+         JOIN barangays b USING (barangay_id)
+         JOIN municipalities m USING (municipality_id)
+         JOIN users owner ON owner.user_id = p.landlord_id
          WHERE l.student_id = ? AND l.lease_status = 'active'",
         [$studentId]
     );
@@ -347,7 +377,13 @@ function dashboard_path(string $role): string
 
 function post_login_path(string $path): string
 {
-    return preg_match('~^property\.php\?id=[1-9][0-9]*(?:&room=[1-9][0-9]*)?(?:&request=(?:visit|hold))?(?:\#booking)?$~D', $path) ? $path : '';
+    if (preg_match('~^property\.php\?id=[1-9][0-9]*(?:&room=[1-9][0-9]*)?(?:&request=(?:visit|hold))?(?:\#booking)?$~D', $path)) {
+        return $path;
+    }
+    if (preg_match('~^student/find_housing\.php(?:\?[a-zA-Z0-9_=&.%+-]*)?(?:#listings)?$~D', $path)) {
+        return $path;
+    }
+    return '';
 }
 
 function user_initials(array $user): string
@@ -362,6 +398,7 @@ function icon(string $name, string $class = ''): string
         'search' => '<circle cx="10.8" cy="10.8" r="6.5"/><path d="m16 16 4 4"/>',
         'arrow' => '<path d="M4 12h15m-6-6 6 6-6 6"/>',
         'arrow-left' => '<path d="M20 12H5m6-6-6 6 6 6"/>',
+        'arrow-up' => '<path d="M12 20V5m-6 6 6-6 6 6"/>',
         'plus' => '<path d="M12 5v14M5 12h14"/>',
         'chevron' => '<path d="m7 10 5 5 5-5"/>',
         'filter' => '<path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="currentColor"/><circle cx="15" cy="17" r="2" fill="currentColor"/>',
@@ -406,8 +443,15 @@ function icon(string $name, string $class = ''): string
         'moon' => '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>',
         'book' => '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/>',
         'camera' => '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3.5"/>',
+        'lock' => '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+        'graduation' => '<path d="m2 10 10-5 10 5-10 5-10-5Z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
+        'briefcase' => '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+        'play' => '<circle cx="12" cy="12" r="9"/><path d="m10 8.5 6 3.5-6 3.5v-7Z" fill="currentColor" stroke="none"/>',
+        'send' => '<path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/>',
+        'check-circle' => '<circle cx="12" cy="12" r="9"/><path d="m8.5 12.2 2.4 2.4 4.8-4.8"/>',
+        'alert-circle' => '<circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/>',
     ];
-    return '<svg class="icon ' . e($class) . '" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' . ($paths[$name] ?? '') . '</svg>';
+    return '<svg class="icon ' . e($class) . '" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' . ($paths[$name] ?? '') . '</svg>';
 }
 
 function theme_toggle_button(string $extraClass = '', string $darkLabel = 'Dark', string $lightLabel = 'Light'): string

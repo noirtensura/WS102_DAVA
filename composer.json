@@ -1,0 +1,13 @@
+{
+    "name": "dayon/antique-housing",
+    "description": "Dayon — Student Boarding House & Apartment Finder for Antique Province, Philippines",
+    "type": "project",
+    "require": {
+        "php": ">=8.1",
+        "phpmailer/phpmailer": "^6.9"
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true
+    }
+}

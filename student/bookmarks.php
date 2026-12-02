@@ -65,7 +65,7 @@ $pageDescription = 'Keep track of your saved boarding houses and apartments, add
 $pageScripts = $canCompare ? ['student/compare.js'] : [];
 $pageActions = static function (): void {
     ?>
-    <a class="button secondary" href="<?= e(url('index.php#listings')) ?>"><?= icon('search') ?> Browse More Housing</a>
+    <a class="button secondary" href="<?= e(url('student/find_housing.php')) ?>"><?= icon('search') ?> Browse More Housing</a>
     <?php
 };
 require __DIR__ . '/../includes/portal_header.php';
@@ -76,7 +76,7 @@ require __DIR__ . '/../includes/portal_header.php';
         <?= icon('bookmark') ?>
         <h2>No bookmarked houses yet</h2>
         <p>Tap the bookmark button on any boarding house or apartment to save it here and compare rates, utilities, and amenities.</p>
-        <a class="button" href="<?= e(url('index.php#listings')) ?>">Explore Boarding Houses &amp; Apartments</a>
+        <a class="button" href="<?= e(url('student/find_housing.php')) ?>">Explore Boarding Houses &amp; Apartments</a>
     </section>
 <?php else: ?>
     <?php if ($canCompare): ?>

@@ -15,8 +15,23 @@ $properties = rows(
     [$landlordId]
 );
 $editId = filter_input(INPUT_GET, 'edit', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+$propertyCount = count($properties);
+if ($propertyCount === 1 && !$editId) {
+    $editId = (int) $properties[0]['property_id'];
+}
 $editing = $editId ? row('SELECT p.*, b.municipality_id FROM properties p JOIN barangays b ON b.barangay_id = p.barangay_id WHERE p.property_id = ? AND p.landlord_id = ?', [$editId, $landlordId]) : null;
-$showForm = !$properties || isset($_GET['new']) || $editing;
+$singleProperty = $propertyCount === 1 ? $properties[0] : null;
+$singleRooms = $singleProperty ? rows(
+    'SELECT v.*, (SELECT COUNT(*) FROM room_images ri WHERE ri.room_id = v.room_id) AS photo_count
+     FROM vw_room_vacancy v WHERE v.property_id = ? ORDER BY v.floor_number, v.room_number',
+    [(int) $singleProperty['property_id']]
+) : [];
+$singleActiveRooms = array_filter($singleRooms, static fn (array $r): bool => (bool) $r['is_active']);
+$singleCapacity = (int) array_sum(array_column($singleActiveRooms, 'max_capacity'));
+$singleAvailable = (int) array_sum(array_column($singleActiveRooms, 'available_beds'));
+
+// New accounts (0 properties) immediately see the All-in-One Setup Form; existing accounts edit their property location only
+$showForm = !$properties || $editing !== null;
 
 if ($showForm) {
     $locationParams = [DAYON_PROVINCE, $editing['municipality_id'] ?? 0, DAYON_MUNICIPALITY];
@@ -25,7 +40,9 @@ if ($showForm) {
     $barangays = rows('SELECT b.*, m.municipality_name FROM barangays b JOIN municipalities m USING (municipality_id)
         WHERE ' . $supportedPlace . ' ORDER BY (m.municipality_name = ?) DESC, m.municipality_name, b.barangay_name', $locationParams);
     $municipalityId = $editing['municipality_id'] ?? ($municipalities[0]['municipality_id'] ?? null);
-    $amenities = rows("SELECT * FROM amenities WHERE scope = 'property' ORDER BY amenity_name");
+    $amenities = $editing
+        ? rows("SELECT * FROM amenities WHERE scope = 'property' OR amenity_id IN (SELECT amenity_id FROM property_amenities WHERE property_id = ?) ORDER BY amenity_name", [$editId])
+        : rows("SELECT * FROM amenities WHERE scope = 'property' ORDER BY amenity_name");
     $selected = $editing ? array_column(rows('SELECT amenity_id FROM property_amenities WHERE property_id = ?', [$editId]), 'amenity_id') : [];
     $photos = $editing ? rows('SELECT * FROM property_images WHERE property_id = ? ORDER BY is_primary DESC, image_id', [$editId]) : [];
     $selectedPayments = $editing && !empty($editing['payment_methods'])
@@ -38,59 +55,132 @@ if ($showForm) {
     }
 }
 
-$pageTitle = 'Properties & Photos';
-$pageDescription = 'Post your boarding house or apartment, upload multiple pictures, and share only the necessities you want displayed.';
+$pageTitle = $propertyCount <= 1 ? 'My Property & Rooms' : 'Properties & Photos';
+$pageDescription = $propertyCount === 0
+    ? 'Set up your single boarding house or apartment location in Antique, configure your rooms & vacancies, and list necessities.'
+    : 'Manage your single property location, room vacancies, photos, and living necessities.';
 $pageScripts = ['landlord/properties.js'];
-$pageActions = static function (): void {
-    ?>
-    <a href="<?= e(url('landlord/properties.php?new=1#property-form')) ?>" class="button"><?= icon('plus') ?> Add Property</a>
-    <?php
+$pageActions = static function () use ($propertyCount, $editing, $singleProperty): void {
+    if ($propertyCount === 1 && $singleProperty): ?>
+        <a href="<?= e(url('landlord/rooms.php?property_id=' . (int) $singleProperty['property_id'])) ?>" class="button"><?= icon('bed') ?> Manage Room Vacancies</a>
+        <a href="<?= e(url('property.php?id=' . (int) $singleProperty['property_id'])) ?>" class="button secondary">Preview Public View <?= icon('external') ?></a>
+    <?php elseif ($editing): ?>
+        <a href="<?= e(url('landlord/rooms.php?property_id=' . (int) $editing['property_id'])) ?>" class="button"><?= icon('bed') ?> Manage Rooms</a>
+    <?php endif;
 };
 require __DIR__ . '/../includes/portal_header.php';
 ?>
 
-<section class="panel">
-    <div class="section-head">
-        <h2>Your Listings (<?= count($properties) ?>)</h2>
-        <span class="muted">Select any property to edit details, upload more photos, or manage rooms.</span>
+<?php if ($singleProperty): ?>
+<section class="panel" aria-labelledby="single-property-heading">
+    <div class="single-property-summary">
+        <div class="single-property-media">
+            <?php if (!empty($singleProperty['cover_path'])): ?>
+                <img src="<?= e(media_url($singleProperty['cover_path'])) ?>" alt="<?= e($singleProperty['property_name']) ?>">
+            <?php else: ?>
+                <div class="image-placeholder" aria-hidden="true"><?= icon('building') ?></div>
+            <?php endif; ?>
+        </div>
+        <div class="single-property-info">
+            <div class="panel-head">
+                <div>
+                    <h2 id="single-property-heading"><?= e($singleProperty['property_name']) ?></h2>
+                    <p class="muted">
+                        <?= e(($singleProperty['street_address'] ? $singleProperty['street_address'] . ', ' : '') . $singleProperty['barangay_name'] . ', ' . $singleProperty['municipality_name'] . ', ' . DAYON_PROVINCE) ?>
+                        <?php if (!empty($singleProperty['nearest_school'])): ?> · Near <?= e($singleProperty['nearest_school']) ?><?php endif; ?>
+                    </p>
+                </div>
+                <?= landlord_badge($singleProperty['approval_status']) ?>
+            </div>
+            <div class="single-property-badges">
+                <span class="badge"><?= e(property_type_label($singleProperty['property_type'] ?? 'boarding_house')) ?></span>
+                <span class="badge num-tabular"><?= count($singleRooms) ?> <?= count($singleRooms) === 1 ? 'Room' : 'Rooms' ?></span>
+                <span class="badge <?= $singleAvailable > 0 ? 'verified' : 'full' ?> num-tabular"><?= $singleAvailable ?> / <?= $singleCapacity ?> Vacant Beds</span>
+                <span class="badge num-tabular"><?= (int) $singleProperty['photo_count'] ?> Photos</span>
+            </div>
+        </div>
     </div>
-    <?php if (!$properties): ?>
-        <p class="empty-state">No properties posted yet. Use the form below to post your first boarding house or apartment.</p>
+
+    <div class="panel-head" style="margin-top: 20px;">
+        <div>
+            <h3>Your Room Vacancies</h3>
+            <p class="muted">Only rooms and available beds belonging to <?= e($singleProperty['property_name']) ?> appear here.</p>
+        </div>
+        <a class="button small" href="<?= e(url('landlord/rooms.php?property_id=' . (int) $singleProperty['property_id'] . '&new=1#room-form')) ?>"><?= icon('plus') ?> Add Room Vacancy</a>
+    </div>
+
+    <?php if (!$singleRooms): ?>
+        <p class="empty-state">No rooms configured yet. <a href="<?= e(url('landlord/rooms.php?property_id=' . (int) $singleProperty['property_id'] . '&new=1#room-form')) ?>">Add your first room</a> so students can see rates and vacancies.</p>
     <?php else: ?>
         <div class="table-wrap"><table>
-            <thead><tr><th>Property</th><th>Type</th><th>Location</th><th>Photos</th><th>Rooms</th><th>Status</th><th>Manage</th></tr></thead>
-            <tbody><?php foreach ($properties as $property): ?>
+            <thead><tr><th>Room</th><th>Type</th><th>Can Accommodate</th><th>Vacancy</th><th>Monthly Rate</th><th>Photos</th><th>Manage</th></tr></thead>
+            <tbody><?php foreach ($singleRooms as $room):
+                $roomAvail = (int) $room['available_beds'];
+                $roomCap = (int) $room['max_capacity'];
+            ?>
                 <tr>
+                    <td><strong>Room <?= e($room['room_number']) ?></strong><br><small class="muted">Floor <?= (int) $room['floor_number'] ?></small></td>
+                    <td><?= e(ucfirst((string) $room['room_type'])) ?></td>
+                    <td class="num-tabular"><?= $roomCap ?> <?= $roomCap === 1 ? 'person' : 'persons' ?></td>
                     <td>
-                        <div class="table-property-cell">
-                            <?php if (!empty($property['cover_path'])): ?>
-                                <img src="<?= e(media_url($property['cover_path'])) ?>" alt="" class="table-thumb" loading="lazy">
-                            <?php endif; ?>
-                            <strong><?= e($property['property_name']) ?></strong>
-                        </div>
+                        <?php if (!$room['is_active']): ?>
+                            <span class="badge">Inactive</span>
+                        <?php elseif ($roomAvail > 0): ?>
+                            <span class="badge available num-tabular"><?= $roomAvail ?> open / <?= $roomCap ?></span>
+                        <?php else: ?>
+                            <span class="badge full num-tabular">Full (0 open)</span>
+                        <?php endif; ?>
                     </td>
-                    <td><?= e(property_type_label($property['property_type'] ?? 'boarding_house')) ?></td>
-                    <td><?= e($property['barangay_name']) ?>, <?= e($property['municipality_name']) ?></td>
-                    <td><?= (int) $property['photo_count'] ?></td>
-                    <td><?= (int) $property['room_count'] ?></td>
-                    <td><?= landlord_badge($property['approval_status']) ?></td>
-                    <td><div class="actions">
-                        <a class="button small secondary" href="<?= e(url('landlord/properties.php?edit=' . $property['property_id'] . '#property-form')) ?>">Edit</a>
-                        <a class="button small secondary" href="<?= e(url('landlord/rooms.php?property_id=' . $property['property_id'])) ?>">Rooms</a>
-                        <a class="button small secondary" href="<?= e(url('property.php?id=' . $property['property_id'])) ?>">Preview</a>
-                    </div></td>
+                    <td class="num-tabular"><?= e(money($room['monthly_rate_per_bed'])) ?> / mo</td>
+                    <td class="num-tabular"><?= (int) $room['photo_count'] ?></td>
+                    <td><a class="button small secondary" href="<?= e(url('landlord/rooms.php?property_id=' . (int) $singleProperty['property_id'] . '&edit=' . (int) $room['room_id'] . '#room-form')) ?>">Edit / Photos</a></td>
                 </tr>
             <?php endforeach; ?></tbody>
         </table></div>
     <?php endif; ?>
 </section>
+<?php elseif ($propertyCount > 1): ?>
+<section class="panel">
+    <div class="section-head">
+        <h2>Your Listings (<?= $propertyCount ?>)</h2>
+        <span class="muted">Select any property to edit details, upload more photos, or manage room vacancies.</span>
+    </div>
+    <div class="table-wrap"><table>
+        <thead><tr><th>Property</th><th>Type</th><th>Location</th><th>Photos</th><th>Rooms</th><th>Status</th><th>Manage</th></tr></thead>
+        <tbody><?php foreach ($properties as $property): ?>
+            <tr>
+                <td>
+                    <div class="table-property-cell">
+                        <?php if (!empty($property['cover_path'])): ?>
+                            <img src="<?= e(media_url($property['cover_path'])) ?>" alt="" class="table-thumb" loading="lazy">
+                        <?php endif; ?>
+                        <strong><?= e($property['property_name']) ?></strong>
+                    </div>
+                </td>
+                <td><?= e(property_type_label($property['property_type'] ?? 'boarding_house')) ?></td>
+                <td><?= e($property['barangay_name']) ?>, <?= e($property['municipality_name']) ?></td>
+                <td><?= (int) $property['photo_count'] ?></td>
+                <td><?= (int) $property['room_count'] ?></td>
+                <td><?= landlord_badge($property['approval_status']) ?></td>
+                <td><div class="actions">
+                    <a class="button small secondary" href="<?= e(url('landlord/properties.php?edit=' . $property['property_id'] . '#property-form')) ?>">Edit</a>
+                    <a class="button small secondary" href="<?= e(url('landlord/rooms.php?property_id=' . $property['property_id'])) ?>">Rooms</a>
+                    <a class="button small secondary" href="<?= e(url('property.php?id=' . $property['property_id'])) ?>">Preview</a>
+                </div></td>
+            </tr>
+        <?php endforeach; ?></tbody>
+    </table></div>
+</section>
+<?php endif; ?>
 
 <?php if ($showForm): ?>
 <section class="panel property-editor-panel" id="property-form">
     <div class="panel-head">
         <div>
-            <h2><?= $editing ? 'Edit ' . e($editing['property_name']) : 'Post a Boarding House or Apartment' ?></h2>
-            <p class="muted">Only <strong>Property Name</strong>, <strong>Type</strong>, and <strong>Barangay</strong> are required. Fill in every detail or only what you want students to see — blank fields stay hidden automatically.</p>
+            <h2><?= $editing ? 'Edit ' . e($editing['property_name']) : 'Set Up Your Single Property Location & Rooms' ?></h2>
+            <p class="muted"><?= $editing
+                ? 'Update your property location, photos, utilities, or living necessities. Only filled fields are shown to students.'
+                : "Each landlord account manages one property location (e.g. Rodriguez St., Barangay 8, San Jose de Buenavista near St. Anthony's College). Configure all your rooms, capacities, and necessities below." ?></p>
         </div>
         <?php if ($editing): ?>
             <a class="button small secondary" href="<?= e(url('property.php?id=' . $editId)) ?>">Preview Public View <?= icon('external') ?></a>
@@ -106,15 +196,15 @@ require __DIR__ . '/../includes/portal_header.php';
         <input type="hidden" name="operation" value="save">
         <input type="hidden" name="property_id" value="<?= e($editId && $editing ? $editId : '') ?>">
 
-        <!-- 1. Essentials -->
+        <!-- 1. Single Property Location & Essentials -->
         <div class="editor-section">
             <div class="editor-section-head">
-                <h3>1. Essentials</h3>
-                <span class="badge active">Required</span>
+                <h3>1. Property Identity &amp; Exact Location</h3>
+                <span class="badge active">One location per account</span>
             </div>
             <div class="form-grid">
-                <label class="form-field">Property name
-                    <input name="property_name" required maxlength="150" placeholder="e.g. Balay San Jose Apartments or Villa Maria Boarding House" value="<?= e($editing['property_name'] ?? '') ?>">
+                <label class="form-field">Property / Apartment name
+                    <input name="property_name" required maxlength="150" placeholder="e.g. Rodriguez St. Student Apartments" value="<?= e($editing['property_name'] ?? '') ?>">
                 </label>
                 <label class="form-field">Property type
                     <select name="property_type" required>
@@ -127,7 +217,7 @@ require __DIR__ . '/../includes/portal_header.php';
                     <select data-municipality>
                         <option value="">Choose a municipality</option>
                         <?php foreach ($municipalities as $place): ?>
-                            <option value="<?= e($place['municipality_id']) ?>" <?= $municipalityId == $place['municipality_id'] ? 'selected' : '' ?>><?= e($place['municipality_name']) ?>, <?= e($place['province_name']) ?></option>
+                            <option value="<?= e($place['municipality_id']) ?>" data-lat="<?= e($place['latitude'] ?? '') ?>" data-lng="<?= e($place['longitude'] ?? '') ?>" <?= $municipalityId == $place['municipality_id'] ? 'selected' : '' ?>><?= e($place['municipality_name']) ?>, <?= e($place['province_name']) ?></option>
                         <?php endforeach; ?>
                     </select>
                 </label>
@@ -135,10 +225,87 @@ require __DIR__ . '/../includes/portal_header.php';
                     <select name="barangay_id" data-barangay required>
                         <option value="">Choose a barangay</option>
                         <?php foreach ($barangays as $place): ?>
-                            <option value="<?= e($place['barangay_id']) ?>" data-municipality="<?= e($place['municipality_id']) ?>" <?= ($editing['barangay_id'] ?? null) == $place['barangay_id'] ? 'selected' : '' ?>><?= e($place['barangay_name']) ?> · <?= e($place['municipality_name']) ?></option>
+                            <option value="<?= e($place['barangay_id']) ?>" data-municipality="<?= e($place['municipality_id']) ?>" data-lat="<?= e($place['latitude'] ?? '') ?>" data-lng="<?= e($place['longitude'] ?? '') ?>" <?= ($editing['barangay_id'] ?? null) == $place['barangay_id'] ? 'selected' : '' ?>><?= e($place['barangay_name']) ?> · <?= e($place['municipality_name']) ?></option>
                         <?php endforeach; ?>
                     </select>
                 </label>
+                <label class="form-field">Street address / Sitio
+                    <input name="street_address" maxlength="255" placeholder="e.g. Rodriguez St." value="<?= e($editing['street_address'] ?? '') ?>">
+                </label>
+                <label class="form-field">Nearest school / landmark area
+                    <input name="nearest_school" maxlength="150" list="antique-schools" placeholder="e.g. St. Anthony's College (San Jose)" value="<?= e($editing['nearest_school'] ?? '') ?>">
+                    <datalist id="antique-schools">
+                        <?php foreach (ANTIQUE_SCHOOL_PRESETS as $school): ?><option value="<?= e($school) ?>"><?php endforeach; ?>
+                    </datalist>
+                </label>
+            </div>
+
+            <?php
+            $hasInitialPin = !empty($editing['latitude']) && !empty($editing['longitude']);
+            $initialPinLat = $hasInitialPin ? number_format((float) $editing['latitude'], 6, '.', '') : '';
+            $initialPinLng = $hasInitialPin ? number_format((float) $editing['longitude'], 6, '.', '') : '';
+            $initialExternalUrl = $hasInitialPin
+                ? google_maps_place_url((float) $editing['latitude'], (float) $editing['longitude'])
+                : google_maps_place_url(10.7453, 121.9410);
+            ?>
+            <div class="property-map-picker" data-map-picker data-default-lat="10.745300" data-default-lng="121.941000">
+                <div class="map-picker-head">
+                    <div>
+                        <h4><?= icon('pin') ?> Pinpoint Exact Location on Google Maps</h4>
+                        <p class="muted">Click anywhere on the map or drag the red pin to mark your exact building entrance or roof. Switch to Satellite view to see roofs and streets clearly.</p>
+                    </div>
+                    <span class="badge <?= $hasInitialPin ? 'verified' : '' ?> num-tabular" data-pin-status>
+                        <?= $hasInitialPin ? ('Pinned: ' . e($initialPinLat) . ', ' . e($initialPinLng)) : 'Click map to drop pin' ?>
+                    </span>
+                </div>
+
+                <div class="map-picker-toolbar">
+                    <div class="map-layer-switch" role="group" aria-label="Google Map view layer">
+                        <button type="button" class="button small secondary is-active" data-picker-layer="m" aria-pressed="true"><?= icon('map') ?> Roadmap</button>
+                        <button type="button" class="button small secondary" data-picker-layer="y" aria-pressed="false"><?= icon('layers') ?> Satellite</button>
+                    </div>
+                    <div class="map-picker-actions">
+                        <button type="button" class="button small secondary" data-picker-gps><?= icon('pin') ?> Use My GPS</button>
+                        <button type="button" class="button small secondary" data-picker-jump-area>Center on Selected Area</button>
+                        <button type="button" class="button small secondary" data-picker-clear<?= $hasInitialPin ? '' : ' hidden' ?>>Clear Pin</button>
+                        <a class="button small secondary" href="<?= e($initialExternalUrl) ?>" target="_blank" rel="noopener" data-picker-external>Open in Google Maps <?= icon('external') ?></a>
+                    </div>
+                </div>
+
+                <div class="map-picker-quickbar">
+                    <label class="form-field map-picker-search-field">
+                        <span class="visually-hidden">Paste Google Maps link, coordinates, or Antique place</span>
+                        <input type="text" data-picker-paste placeholder="Paste Google Maps link, coordinates (e.g. 10.7453, 121.9410), or type a town / campus...">
+                    </label>
+                    <button type="button" class="button small secondary" data-picker-parse><?= icon('search') ?> Locate on Map</button>
+                </div>
+                <p class="map-picker-feedback muted" data-picker-feedback role="status" hidden></p>
+
+                <div class="map-picker-stage" data-picker-stage tabindex="0" role="application" aria-label="Interactive Google Map for pinpointing your property. Click or tap to place your exact pin, drag to pan, scroll or press plus and minus to zoom, and use arrow keys to nudge the pin.">
+                    <div class="map-picker-tiles" data-picker-tiles aria-hidden="true"></div>
+                    <div class="map-picker-pin" data-picker-pin<?= $hasInitialPin ? '' : ' hidden' ?> aria-label="Property location pin — drag to move">
+                        <svg viewBox="0 0 32 46" width="32" height="46" aria-hidden="true">
+                            <ellipse cx="16" cy="43" rx="6" ry="2.2" fill="rgba(17,24,21,0.28)"/>
+                            <path d="M16 1C8.268 1 2 7.268 2 15c0 10.2 12.2 24.4 13.1 25.4a1.2 1.2 0 0 0 1.8 0C17.8 39.4 30 25.2 30 15 30 7.268 23.732 1 16 1Z" fill="#dc2626" stroke="#ffffff" stroke-width="2"/>
+                            <circle cx="16" cy="15" r="5" fill="#ffffff"/>
+                        </svg>
+                    </div>
+                    <div class="map-picker-zoom" role="group" aria-label="Map zoom controls">
+                        <button type="button" class="map-zoom-btn" data-picker-zoom="in" aria-label="Zoom in" title="Zoom in">+</button>
+                        <span class="map-zoom-level num-tabular" data-picker-zoom-label>16x</span>
+                        <button type="button" class="map-zoom-btn" data-picker-zoom="out" aria-label="Zoom out" title="Zoom out">−</button>
+                    </div>
+                    <div class="map-picker-hint" aria-hidden="true">Click map to pinpoint · Drag to pan</div>
+                </div>
+
+                <div class="form-grid map-picker-coords">
+                    <label class="form-field">Pinned Latitude
+                        <input name="latitude" type="number" step="0.0000001" min="-90" max="90" placeholder="e.g. 10.745300" value="<?= e($editing['latitude'] ?? '') ?>" data-picker-lat>
+                    </label>
+                    <label class="form-field">Pinned Longitude
+                        <input name="longitude" type="number" step="0.0000001" min="-180" max="180" placeholder="e.g. 121.941000" value="<?= e($editing['longitude'] ?? '') ?>" data-picker-lng>
+                    </label>
+                </div>
             </div>
         </div>
 
@@ -160,57 +327,76 @@ require __DIR__ . '/../includes/portal_header.php';
         </div>
 
         <?php if (!$editing): ?>
-        <!-- 3. Quick First Room (Optional on creation!) -->
+        <!-- 3. All-in-One Multi-Room Builder (New Landlord Account) -->
         <details class="editor-section editor-disclosure" open>
             <summary>
-                <span><strong>3. Quick First Room / Unit &amp; Monthly Rate</strong> <span class="badge">Optional</span></span>
-                <small class="muted">Add a room now so students see your monthly price right away (you can add more rooms later).</small>
+                <span><strong>3. Rooms, Types, Capacity &amp; Monthly Rates</strong> <span class="badge active">Configure all rooms</span></span>
+                <small class="muted">Specify how many rooms you have, each room's type, how many tenants it can accommodate, and its monthly ₱ rate.</small>
             </summary>
-            <div class="form-grid">
-                <label class="form-field">Room / Unit label <input name="initial_room_number" maxlength="30" placeholder="e.g. Room 101, Unit A, Bedspace 1"></label>
-                <label class="form-field">Room type
-                    <select name="initial_room_type">
-                        <option value="shared">Shared Room</option>
-                        <option value="solo">Solo Room</option>
-                        <option value="studio">Studio / Apartment Unit</option>
-                    </select>
-                </label>
-                <label class="form-field">Bed / tenant capacity <input type="number" name="initial_max_capacity" min="1" max="255" placeholder="e.g. 2"></label>
-                <label class="form-field">Monthly rate per bed / unit (₱) <input type="number" name="initial_monthly_rate" min="0.01" step="0.01" max="99999999.99" placeholder="e.g. 2500"></label>
-                <label class="form-field span-2">Room description (optional) <input name="initial_room_description" maxlength="500" placeholder="e.g. Bright corner room with study desk, electric fan, and own cabinet"></label>
-                <div class="span-2">
-                    <div class="upload-dropzone" data-multi-dropzone>
-                        <input id="initial-room-photos-input" type="file" name="initial_room_photos[]" accept="image/jpeg,image/png,image/webp" multiple data-multi-photo-input>
-                        <label for="initial-room-photos-input" class="dropzone-label">
-                            <?= icon('image') ?>
-                            <strong>Add photos of this room (optional)</strong>
-                            <span>Upload up to 8 pictures showing the beds, study desk, comfort room, or window (JPG, PNG, or WebP, max 5 MB each).</span>
-                        </label>
-                        <div class="photo-preview-grid" data-multi-photo-preview hidden></div>
+            <div class="rooms-builder" data-rooms-builder>
+                <div class="rooms-builder-toolbar">
+                    <label class="form-field room-count-field">How many rooms do you have?
+                        <input type="number" min="1" max="30" value="1" data-room-count-input>
+                    </label>
+                    <button type="button" class="button secondary" data-generate-rooms>Generate Room Rows</button>
+                    <button type="button" class="button small secondary" data-add-room-row><?= icon('plus') ?> Add Room</button>
+                </div>
+
+                <div class="room-builder-list" data-room-rows>
+                    <div class="room-builder-row" data-room-row>
+                        <div class="room-builder-row-head">
+                            <strong data-room-row-title>Room #1</strong>
+                            <button type="button" class="button small secondary icon-only" data-remove-room-row aria-label="Remove room row"><?= icon('trash') ?></button>
+                        </div>
+                        <div class="room-builder-fields">
+                            <label class="form-field">Room / Unit name
+                                <input type="text" name="rooms_number[]" maxlength="30" value="Room 101" placeholder="e.g. Room 101, Unit A">
+                            </label>
+                            <label class="form-field">Room type
+                                <select name="rooms_type[]">
+                                    <option value="solo">Solo Room</option>
+                                    <option value="shared" selected>Shared Room</option>
+                                    <option value="studio">Studio / Apartment Unit</option>
+                                </select>
+                            </label>
+                            <label class="form-field">Can accommodate (persons / beds)
+                                <input type="number" name="rooms_capacity[]" min="1" max="255" value="2" placeholder="e.g. 2">
+                            </label>
+                            <label class="form-field">Monthly rent per bed / unit (₱)
+                                <input type="number" name="rooms_rate[]" min="0.01" step="0.01" max="99999999.99" placeholder="e.g. 2500">
+                            </label>
+                            <label class="form-field">Floor
+                                <input type="number" name="rooms_floor[]" min="1" max="50" value="1">
+                            </label>
+                            <label class="form-field span-2">Room notes / inclusions (optional)
+                                <input type="text" name="rooms_description[]" maxlength="500" placeholder="e.g. Own CR, study desk, electric fan, good ventilation">
+                            </label>
+                        </div>
                     </div>
+                </div>
+
+                <div class="upload-dropzone" data-multi-dropzone style="margin-top: 12px;">
+                    <input id="initial-room-photos-input" type="file" name="initial_room_photos[]" accept="image/jpeg,image/png,image/webp" multiple data-multi-photo-input>
+                    <label for="initial-room-photos-input" class="dropzone-label">
+                        <?= icon('image') ?>
+                        <strong>Add photos of Room #1 (optional)</strong>
+                        <span>Upload up to 8 JPG, PNG, or WebP pictures now—you can add individual photos for every room afterward under Room Vacancies.</span>
+                    </label>
+                    <div class="photo-preview-grid" data-multi-photo-preview hidden></div>
                 </div>
             </div>
         </details>
         <?php endif; ?>
 
-        <!-- 4. Location, Campus & Landmarks -->
-        <details class="editor-section editor-disclosure"<?= $editing ? ' open' : '' ?>>
+        <!-- 4. Distance & Landmarks -->
+        <details class="editor-section editor-disclosure"<?= $editing && (!empty($editing['distance_to_campus_m']) || !empty($editing['nearest_landmark'])) ? ' open' : '' ?>>
             <summary>
-                <span><strong><?= $editing ? '3' : '4' ?>. Address, Nearest School &amp; Landmarks</strong> <span class="badge">Optional</span></span>
-                <small class="muted">Share only the location info you want visible.</small>
+                <span><strong><?= $editing ? '3' : '4' ?>. Campus Distance &amp; Nearby Landmarks</strong> <span class="badge">Optional</span></span>
+                <small class="muted">Helps students estimate walking distance and recognize nearby landmarks.</small>
             </summary>
             <div class="form-grid">
-                <label class="form-field">Street address / Purok / Sitio <input name="street_address" maxlength="255" placeholder="e.g. Purok 3, San Jose St." value="<?= e($editing['street_address'] ?? '') ?>"></label>
-                <label class="form-field">Nearest school or campus
-                    <input name="nearest_school" maxlength="150" list="antique-schools" placeholder="e.g. St. Anthony's College or UA Sibalom" value="<?= e($editing['nearest_school'] ?? '') ?>">
-                    <datalist id="antique-schools">
-                        <?php foreach (ANTIQUE_SCHOOL_PRESETS as $school): ?><option value="<?= e($school) ?>"><?php endforeach; ?>
-                    </datalist>
-                </label>
-                <label class="form-field">Distance to campus (meters) <input type="number" name="distance_to_campus_m" min="0" max="1000000" placeholder="e.g. 400 (leave blank if unsure)" value="<?= e($editing['distance_to_campus_m'] ?? '') ?>"></label>
-                <label class="form-field">Nearby landmarks <input name="nearest_landmark" maxlength="255" placeholder="e.g. Near Robinsons Antique, beside tricycle terminal" value="<?= e($editing['nearest_landmark'] ?? '') ?>"></label>
-                <label class="form-field">Map Latitude (optional) <input name="latitude" type="number" step="0.0000001" min="-90" max="90" placeholder="e.g. 10.7450" value="<?= e($editing['latitude'] ?? '') ?>"></label>
-                <label class="form-field">Map Longitude (optional) <input name="longitude" type="number" step="0.0000001" min="-180" max="180" placeholder="e.g. 121.9410" value="<?= e($editing['longitude'] ?? '') ?>"></label>
+                <label class="form-field">Distance to campus (meters) <input type="number" name="distance_to_campus_m" min="0" max="1000000" placeholder="e.g. 350 (leave blank if unsure)" value="<?= e($editing['distance_to_campus_m'] ?? '') ?>"></label>
+                <label class="form-field">Nearby landmarks <input name="nearest_landmark" maxlength="255" placeholder="e.g. Walking distance to St. Anthony's College, beside Rodriguez St." value="<?= e($editing['nearest_landmark'] ?? '') ?>"></label>
             </div>
         </details>
 
@@ -301,9 +487,9 @@ require __DIR__ . '/../includes/portal_header.php';
                 <label class="form-field span-2">Description (optional)
                     <textarea name="description" maxlength="5000" rows="3" placeholder="Tell students what makes your boarding house or apartment comfortable..."><?= e($editing['description'] ?? '') ?></textarea>
                 </label>
-                <fieldset class="span-2 amenity-picker">
+                <fieldset class="span-2 amenity-picker" data-custom-amenities>
                     <legend>Available Amenities &amp; Necessities</legend>
-                    <div class="amenity-pill-grid">
+                    <div class="amenity-pill-grid" data-amenity-grid>
                         <?php foreach ($amenities as $amenity): ?>
                             <label class="amenity-pill-option">
                                 <input name="amenities[]" type="checkbox" value="<?= e($amenity['amenity_id']) ?>" <?= in_array($amenity['amenity_id'], $selected) ? 'checked' : '' ?>>
@@ -311,6 +497,14 @@ require __DIR__ . '/../includes/portal_header.php';
                             </label>
                         <?php endforeach; ?>
                     </div>
+                    <div class="custom-amenity-adder">
+                        <label class="form-field custom-amenity-input-wrap">
+                            <span class="visually-hidden">Add a custom property amenity</span>
+                            <input type="text" name="custom_amenity_pending" maxlength="80" data-custom-amenity-input placeholder="Add your own amenity (e.g. Rooftop Drying Area, Water Heater, Biometric Gate)...">
+                        </label>
+                        <button type="button" class="button small secondary" data-add-custom-amenity><?= icon('plus') ?> Add Amenity</button>
+                    </div>
+                    <p class="muted custom-amenity-hint" data-custom-amenity-feedback>Type custom amenities and press Enter or click Add Amenity (comma-separated supported).</p>
                 </fieldset>
                 <label class="form-field span-2">House rules (optional)
                     <textarea name="house_rules" maxlength="5000" rows="3" placeholder="Quiet hours, shared cleaning rotation, appliance rules..."><?= e($editing['house_rules'] ?? '') ?></textarea>
@@ -327,15 +521,15 @@ require __DIR__ . '/../includes/portal_header.php';
                     <div class="custom-rows" data-custom-rows>
                         <?php if (!$customDetails): ?>
                             <div class="custom-detail-row" data-custom-row>
-                                <input type="text" name="custom_label[]" maxlength="80" placeholder="Label (e.g. Flood Status)">
-                                <input type="text" name="custom_value[]" maxlength="240" placeholder="Detail (e.g. Elevated, flood-free lot)">
+                                <input type="text" name="custom_label[]" maxlength="80" aria-label="Custom detail label" placeholder="Label (e.g. Flood Status)">
+                                <input type="text" name="custom_value[]" maxlength="240" aria-label="Custom detail value" placeholder="Detail (e.g. Elevated, flood-free lot)">
                                 <button type="button" class="button small secondary icon-only" data-remove-custom-row aria-label="Remove row"><?= icon('trash') ?></button>
                             </div>
                         <?php else: ?>
                             <?php foreach ($customDetails as $detail): ?>
                                 <div class="custom-detail-row" data-custom-row>
-                                    <input type="text" name="custom_label[]" maxlength="80" placeholder="Label" value="<?= e($detail['label']) ?>">
-                                    <input type="text" name="custom_value[]" maxlength="240" placeholder="Detail" value="<?= e($detail['value']) ?>">
+                                    <input type="text" name="custom_label[]" maxlength="80" aria-label="Custom detail label" placeholder="Label" value="<?= e($detail['label']) ?>">
+                                    <input type="text" name="custom_value[]" maxlength="240" aria-label="Custom detail value" placeholder="Detail" value="<?= e($detail['value']) ?>">
                                     <button type="button" class="button small secondary icon-only" data-remove-custom-row aria-label="Remove row"><?= icon('trash') ?></button>
                                 </div>
                             <?php endforeach; ?>
